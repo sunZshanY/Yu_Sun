@@ -143,6 +143,8 @@ npx wrangler pages dev . --d1 COMMENT_DB
 
 ## Cloudflare Pages 部署配置
 
+仓库已接入 GitHub Actions（`.github/workflows/deploy.yml`）：push 到 `main` 会自动执行 `npx wrangler pages deploy . --project-name omiasun --branch main`，把整个仓库直接部署到本项目（需要在仓库 Secrets 里配置 `CLOUDFLARE_API_TOKEN`）。本地手动部署仍然可用同一条 wrangler 命令，两者互不冲突。
+
 `functions/` 提供文章、壁纸、访客与评论 API。线上至少要绑定 D1，否则评论与登录不可用；其余按需配置：
 
 | 配置项                                               | 位置                                              | 说明                                                                                                                                       |
