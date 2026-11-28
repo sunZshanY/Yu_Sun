@@ -162,9 +162,6 @@
           <button type="button" class="sidebar-btn" data-panel="projects">
             我的项目喵
           </button>
-          <button type="button" class="sidebar-btn" data-panel="stack">
-            技术栈面板喵
-          </button>
           <button type="button" class="sidebar-btn" data-panel="friends-link">
             友链
           </button>
@@ -336,127 +333,6 @@
                 ><span class="rinui-tag">Python</span>
               </div>
             </div>
-
-          <!-- ====== 技术栈面板 ====== -->
-          <section
-            id="stack"
-            class="content-panel"
-            aria-labelledby="stackHeading"
-          >
-            <h2
-              class="panel-title"
-              id="stackHeading"
-              style="text-align: center"
-            >
-              <span class="panel-accent" aria-hidden="true"></span
-              >我的技术栈面板
-            </h2>
-
-            <!-- 编程语言 & 工具 -->
-            <div class="stack-section">
-              <h3 class="stack-section-title">我的技术栈和其他东西</h3>
-              <div class="stack-icons-grid">
-                <img
-                  src="images/skill-icons/python.svg"
-                  alt="Python"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/c.svg"
-                  alt="C"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/cpp.svg"
-                  alt="C++"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/java.svg"
-                  alt="Java"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/html.svg"
-                  alt="HTML"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/css.svg"
-                  alt="CSS"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/js.svg"
-                  alt="JavaScript"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/linux.svg"
-                  alt="Linux"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/vscode.svg"
-                  alt="VS Code"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/vim.svg"
-                  alt="Vim"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-                <img
-                  src="images/skill-icons/neovim.svg"
-                  alt="Neovim"
-                  class="stack-icon"
-                  width="46"
-                  height="46"
-                  loading="lazy"
-                />
-              </div>
-              <p
-                style="
-                  color: var(--rinui-text-muted);
-                  font-size: 13px;
-                  text-align: center;
-                  margin-top: 14px;
-                  font-family: var(--font-cn);
-                "
-              >
-                这些都是我目前使用的技术栈和其他东西 .....<!--后续会有补充，但是前提是我必须要掌握这门语言-->
-              </p>
-            </div>
           </section>
 
           <!-- ====== 友链面板 ====== -->
@@ -544,13 +420,13 @@
                   ><span class="intro-tag-icon"></span>写代码</span
                 >
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>舞萌DX、蔚蓝档案</span
+                  ><span class="intro-tag-icon"></span>玩舞萌DX</span
                 >
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>乐队番</span
+                  ><span class="intro-tag-icon"></span>看乐队番</span
                 >
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>魔爪</span
+                  ><span class="intro-tag-icon"></span>黑魔爪</span
                 >
               </div>
               <button
@@ -558,7 +434,7 @@
                 class="intro-more-btn"
                 onclick="openModal('introModal')"
               >
-                点击了解更多关于我
+                点击此处了解我
               </button>
 
               <!-- GitHub -->
@@ -582,6 +458,104 @@
                 </svg>
                 GitHub · sunZshanY
               </a>
+
+              <!-- ========== 技术栈（原独立面板，已并入关于本喵） ========== -->
+              <div class="stack-section about-stack">
+                <h3 class="stack-section-title">我的技术栈和其他东西</h3>
+                <div class="stack-icons-grid">
+                  <img
+                    src="images/skill-icons/python.svg"
+                    alt="Python"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/c.svg"
+                    alt="C"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/cpp.svg"
+                    alt="C++"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/java.svg"
+                    alt="Java"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/html.svg"
+                    alt="HTML"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/css.svg"
+                    alt="CSS"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/js.svg"
+                    alt="JavaScript"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/linux.svg"
+                    alt="Linux"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/vscode.svg"
+                    alt="VS Code"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/vim.svg"
+                    alt="Vim"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                  <img
+                    src="images/skill-icons/neovim.svg"
+                    alt="Neovim"
+                    class="stack-icon"
+                    width="46"
+                    height="46"
+                    loading="lazy"
+                  />
+                </div>
+                <p class="stack-note">
+                  这些都是我目前使用的技术栈和其他东西 <!--后续会有补充，但是前提是我必须要掌握这门语言-->
+                </p>
+              </div>
 
               <!-- ========== 许可协议 ========== -->
               <div class="license-block">
@@ -723,8 +697,9 @@
               <span class="intro-card-title">基本信息</span>
             </div>
             <div class="intro-card-content">
-              <p><strong>昵称：</strong>Yu Sun</p>
-              <p><strong>身份：</strong>普通中职生 / 编程爱好者</p>
+              <p><strong>姓名：</strong>Yu Sun</p>
+              <p><strong>性别：</strong>男♂</p>
+              <p><strong>身份：</strong>普通中职生 / 编程爱好者 / 乌蒙吃</p>
               <p><strong>属性：</strong>图灵型技术宅（自称）</p>
               <p><strong>状态：</strong>请输入文本</p>
               <p><strong>梦想：</strong>想成为一名'0'属性的全栈程序员呢喵</p>
@@ -740,8 +715,8 @@
               <p><strong>写代码</strong> —— I love coding BTW</p>
               <p><strong>Femboy&Tomboy</strong> —— Femboy和Tomboy我都喜欢</p>
               <p><strong>舞萌DX</strong> —— 不定时出勤</p>
-              <p><strong>乐队番</strong> —— tomo桑牛逼</p>
-              <p><strong>魔爪</strong> —— 每天一罐，提神清醒</p>
+              <p><strong>乐队番</strong> —— 看邦多利梦限大</p>     <!--阿拉蕾酱哦哈哟-->
+              <p><strong>魔爪</strong> —— 喜欢喝黑魔爪，粉魔爪拉完了</p>
             </div>
           </div>
 
@@ -751,11 +726,11 @@
               <span class="intro-card-title">游戏</span>
             </div>
             <div class="intro-card-content">
-              <p><strong>蔚蓝档案</strong> <del>阿巴阿巴</del> <b>嗯对！</b></p>
+              <p><strong>蔚蓝档案</strong></p>
               <p style="text-decoration: line-through; opacity: 0.5">
-                是一名普普通通的白子厨
+                是一位白子厨
               </p>
-              <p>舞萌DX <del>奶龙齐齐哈尔是什么歌</del> awmc</p>
+              <p>舞萌DX <del>rating: 13381</del> awmc</p>
             </div>
           </div>
 
@@ -766,9 +741,8 @@
             </div>
             <div class="intro-card-content">
               <div class="intro-fun-tags">
-                <span> Windows/Linux 双持</span>
-                <span> 博客就是公开日记本</span>
-                <span> 前端设计苦手但硬着头皮上</span>
+                <span> 现使用debian 13</span>
+                <span> 已开始学习算法中</span>
               </div>
             </div>
           </div>
@@ -865,6 +839,16 @@
           <circle cx="6" cy="18" r="3"></circle>
           <circle cx="18" cy="16" r="3"></circle>
         </svg>
+        <img
+          id="musicCoverImg"
+          class="music-cover-img"
+          alt=""
+          width="600"
+          height="236"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          hidden
+        />
       </div>
       <div class="music-info">
         <span class="music-title" id="musicTitle">未在播放</span>
