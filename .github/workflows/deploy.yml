@@ -1,0 +1,26 @@
+name: Deploy to Cloudflare Pages
+
+# push 到 main 自动部署；也可在 Actions 页面手动触发
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一时间只允许一个部署任务，避免并发上传冲突
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 252ae7812545be783b371bc14264a7e7
+          command: pages deploy . --project-name=omiasun --branch=main --commit-dirty=true
