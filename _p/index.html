@@ -239,16 +239,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
     <input type="text" id="gUser" placeholder="用户名" autocomplete="off">
     <input type="password" id="gPass" placeholder="密码">
     <p class="err" id="gErr"></p>
-    <button id="gBtn">登 录</button>
+    <button id="gBtn"> 登 录 </button>
   </div>
 </div>
 
 <!-- 主面板 -->
 <div id="shell" class="shell" style="display:none">
   <header class="topbar">
-    <span>📦 Terminal </span>
+    <span>  Terminal </span>
     <div style="display:flex;align-items:center;gap:10px">
-      <a href="../home.html" class="btn btn-o" style="font-size:12px;padding:6px 14px">🏠 进入主站</a>
+      <a href="../home.html" class="btn btn-o" style="font-size:12px;padding:6px 14px"> 进入主站 </a>
       <button class="btn btn-d" style="font-size:12px;padding:6px 14px" onclick="logout()">退出</button>
     </div>
   </header>
@@ -257,18 +257,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
 
     <!-- 选项卡 -->
     <div class="tabs">
-      <button class="tab active" id="tabPublish">✍️ 发布博客</button>
+      <button class="tab active" id="tabPublish">  发布博客</button>
       <button class="tab" id="tabManage">⚙️ 内容管理</button>
-      <button class="tab" id="tabImport">📥 导入导出</button>
-      <button class="tab" id="tabLog">📋 操作日志</button>
+      <button class="tab" id="tabImport">  导入导出</button>
+      <button class="tab" id="tabLog">  操作日志</button>
     </div>
 
     <!-- ==================== 发布博客 ==================== -->
     <div id="panePublish">
       <div class="card">
-        <h3>✍️ 发布新博文（TXT / Markdown 提交）</h3>
+        <h3>  发布新博客章（可使用TXT / Markdown 提交）</h3>
         <div style="margin-bottom:12px">
-          <label style="color:var(--text3);font-size:12px;display:block;margin-bottom:6px">🏷️ 标签（回车添加，点击建议标签选择）</label>
+          <label style="color:var(--text3);font-size:12px;display:block;margin-bottom:6px">  标签（回车添加，点击建议标签选择）</label>
           <div class="tag-input-wrap" id="tagInputWrap">
             <input type="text" id="tagInput" placeholder="输入标签后按回车…" autocomplete="off">
           </div>
@@ -277,9 +277,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
         <textarea class="txt-area" id="txtArea" spellcheck="false" placeholder="---&#10;title: 文章标题&#10;date: 2026-08-15&#10;tags: 标签1, 标签2&#10;images: images/xx.jpg（可选）&#10;---&#10;&#10;正文内容……&#10;可以多段。&#10;&#10;支持 Markdown 格式：&#10;# 标题&#10;**加粗** *斜体*&#10;- 列表项&#10;```代码块```"></textarea>
         <div class="btn-row" style="margin-top:12px">
           <input type="file" id="txtFile" accept=".txt,.md,.markdown,text/plain,text/markdown" style="display:none">
-          <button class="btn btn-o" id="btnTxtFile">📂 上传 .txt / .md</button>
-          <button class="btn btn-o" id="btnPreview">👁 解析预览</button>
-          <button class="btn btn-s" id="btnSubmit">🚀 提交到 GitHub + 网站</button>
+          <button class="btn btn-o" id="btnTxtFile">  上传 .txt / .md文件</button>
+          <button class="btn btn-o" id="btnPreview">  解析预览</button>
+          <button class="btn btn-s" id="btnSubmit">  提交到 GitHub + 网站</button>
         </div>
         <div id="previewBox" class="preview-box" style="display:none"></div>
         <p class="msg" id="pubMsg"></p>
@@ -290,7 +290,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
       </div>
 
       <div class="card">
-        <h3>🔑 GitHub Token（仓库自动提交凭据）</h3>
+        <h3>  GitHub Token（仓库自动提交凭据）</h3>
         <input type="password" class="token-input" id="ghToken" placeholder="ghp_xxxx…（仅保存在本浏览器，不会上传到网站）" autocomplete="off">
         <p class="hint">
           获取方式：GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → 新建，勾选 <code>repo</code> 权限。
@@ -308,7 +308,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
       <span class="stat">同步：</span>
       <span class="badge off" id="pubBadge"><span class="dot"></span><span id="pubText">未发布</span></span>
       <div class="btn-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-        <button class="btn btn-s" id="btnPub">🚀 同步到主站</button>
+        <button class="btn btn-s" id="btnPub">  同步到主站</button>
         <button class="btn btn-o" id="btnUnpub" style="display:none">↩ 取消同步</button>
         <a href="../home.html" target="_blank" class="btn btn-o" style="text-decoration:none">👁 预览主站</a>
       </div>
@@ -320,7 +320,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
         <h3 style="margin:0;padding:0;border:none">👁 实时访客</h3>
         <div class="visitor-poll">
           <span class="visitor-poll-dot"></span>
-          <span id="pollStatus">监控中…</span>
+          <span id="pollStatus">监视中…</span>
         </div>
       </div>
       <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:4px">
@@ -336,7 +336,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
       </div>
       <!-- 人流量变化（7 日趋势） -->
       <div class="traffic-stats">
-        <div class="traffic-total">累计访问（新会话）<strong id="trafficTotal">—</strong></div>
+        <div class="traffic-total">累计访问<strong id="trafficTotal">—</strong></div>
         <div class="traffic-bars" id="trafficBars"></div>
         <p class="traffic-err" id="trafficErr" style="display:none"></p>
       </div>
@@ -344,9 +344,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
 
     <!-- 文章列表 -->
     <div class="card">
-      <h3>📋 当前文章</h3>
+      <h3>  当前文章</h3>
       <div style="margin-bottom:10px">
-        <label style="color:var(--text3);font-size:12px;display:block;margin-bottom:6px">🏷️ 按标签筛选</label>
+        <label style="color:var(--text3);font-size:12px;display:block;margin-bottom:6px">  按标签筛选</label>
         <div class="tag-filter" id="tagFilter"></div>
       </div>
       <div id="postTable"></div>
@@ -354,7 +354,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
 
     <!-- 标签统计 -->
     <div class="card">
-      <h3>📊 标签统计</h3>
+      <h3>  标签统计</h3>
       <div class="tag-stats" id="tagStats"></div>
     </div>
 
@@ -365,33 +365,32 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
 
     <!-- 导出 -->
     <div class="card">
-      <h3>📤 导出数据</h3>
+      <h3>  导出数据</h3>
       <textarea class="export-area" id="exportArea" readonly placeholder="加载中..."></textarea>
       <div class="btn-row">
-        <button class="btn btn-s" id="btnDLData">📥 下载 data/posts.json</button>
-        <button class="btn btn-s" id="btnDLMain">📥 下载 main.json</button>
-        <button class="btn btn-w" id="btnDLAllMd">📝 导出全部 Markdown</button>
-        <button class="btn btn-o" id="btnCP">📋 复制</button>
+        <button class="btn btn-s" id="btnDLData">   下载 data/posts.json</button>
+        <button class="btn btn-s" id="btnDLMain">   下载 main.json</button>
+        <button class="btn btn-w" id="btnDLAllMd">  导出全部 Markdown</button>
+        <button class="btn btn-o" id="btnCP">  复制</button>
       </div>
       <p class="hint" style="margin-top:10px">
-        ⚠️ <b>重要</b>：在管理面板删除文章后，请下载上述 JSON 文件，<br>
+        ⚠️ <b>重要提醒</b>：如果您在管理面板删除文章后，请下载上述 JSON 文件，<br>
         替换仓库中的 <code>data/posts.json</code> 和 <code>main.json</code>，<br>
-        然后 <code>git commit</code> + <code>git push</code> 以同步到 GitHub 和 Cloudflare。
+        然后 使用命令: <code>git commit</code> + <code>git push</code> 以同步到 GitHub 和 Cloudflare。
       </p>
     </div>
 
     <!-- 导入 -->
     <div class="card">
-      <h3>📥 导入数据</h3>
+      <h3>  导入数据</h3>
       <div class="import-tabs">
-        <button class="import-tab active" id="impTabJson">JSON 导入</button>
-        <button class="import-tab" id="impTabMd">Markdown 导入</button>
+        <button class="import-tab active" id="impTabJson">使用JSON 导入</button>
+        <button class="import-tab" id="impTabMd">使用Markdown 导入</button>
       </div>
 
       <!-- JSON 导入 -->
       <div id="impPaneJson">
         <div class="import-zone" id="jsonDropZone">
-          <div class="icon">📄</div>
           <p>点击或拖拽 JSON 文件到此处</p>
           <p style="font-size:11px;color:var(--text4);margin-top:4px">支持 data/posts.json、main.json、完整备份文件</p>
         </div>
@@ -401,7 +400,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
       <!-- Markdown 导入 -->
       <div id="impPaneMd" style="display:none">
         <div class="import-zone" id="mdDropZone">
-          <div class="icon">📝</div>
           <p>点击或拖拽 Markdown 文件到此处</p>
           <p style="font-size:11px;color:var(--text4);margin-top:4px">支持 .md / .markdown 文件，可批量导入多个文件</p>
           <p style="font-size:11px;color:var(--text4)">格式：带 YAML frontmatter 头部（title/date/tags）或纯 Markdown（首行标题）</p>
@@ -418,11 +416,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text2);min-height:
     <!-- ==================== 操作日志 ==================== -->
     <div id="paneLog" style="display:none">
     <div class="card">
-      <h3>📋 管理操作日志</h3>
+      <h3>  管理操作日志</h3>
       <div class="log-toolbar">
-        <button class="btn btn-o" id="btnLogRefresh" style="font-size:12px;padding:5px 12px">🔄 刷新</button>
-        <button class="btn btn-o" id="btnLogExport" style="font-size:12px;padding:5px 12px">📤 导出日志</button>
-        <button class="btn btn-d" id="btnLogClear" style="font-size:12px;padding:5px 12px">🗑 清空日志</button>
+        <button class="btn btn-o" id="btnLogRefresh" style="font-size:12px;padding:5px 12px">  刷新</button>
+        <button class="btn btn-o" id="btnLogExport" style="font-size:12px;padding:5px 12px">  导出日志</button>
+        <button class="btn btn-d" id="btnLogClear" style="font-size:12px;padding:5px 12px">  清空日志</button>
         <span class="log-count" id="logCount"></span>
       </div>
       <div id="logList"></div>
@@ -999,7 +997,7 @@ function downloadAllMarkdown(){
     URL.revokeObjectURL(a.href);
   });
   addLog('export', '导出全部 Markdown（' + g_posts.length + ' 篇）');
-  alert('✅ 已导出 ' + g_posts.length + ' 个 Markdown 文件');
+  alert('  已导出 ' + g_posts.length + ' 个 Markdown 文件');
 }
 
 function postToMarkdown(p){
@@ -1038,17 +1036,17 @@ function importJsonFile(f){
   var m=document.getElementById('impMsg');m.textContent='';m.className='msg';
   var r=new FileReader();
   r.onload=function(e){
-    try{var d=JSON.parse(e.target.result)}catch(err){m.textContent='❌ JSON格式错误';m.className='msg err';return}
+    try{var d=JSON.parse(e.target.result)}catch(err){m.textContent='  JSON格式错误';m.className='msg err';return}
     var posts = d.posts || d;
-    if(!Array.isArray(posts)){m.textContent='❌ 缺少 posts 数组';m.className='msg err';return}
-    for(var i=0;i<posts.length;i++){var p=posts[i];if(!p.id||!p.title||!p.date||!p.content){m.textContent='❌ 第'+(i+1)+'篇文章缺少必要字段';m.className='msg err';return}}
+    if(!Array.isArray(posts)){m.textContent='  缺少 posts 数组';m.className='msg err';return}
+    for(var i=0;i<posts.length;i++){var p=posts[i];if(!p.id||!p.title||!p.date||!p.content){m.textContent='  第'+(i+1)+'篇文章缺少必要字段';m.className='msg err';return}}
     g_posts=posts;
-    try{localStorage.setItem(BOX_KEY,JSON.stringify(posts))}catch(e){m.textContent='❌ 存储不足';m.className='msg err';return}
-    render();m.textContent='✅ JSON 导入成功！共 '+posts.length+' 篇';m.className='msg ok';
+    try{localStorage.setItem(BOX_KEY,JSON.stringify(posts))}catch(e){m.textContent='  存储空间不足';m.className='msg err';return}
+    render();m.textContent=' JSON 导入成功！共计 '+posts.length+' 篇';m.className='msg ok';
     updatePubBadge();
     addLog('import', 'JSON 导入：' + f.name + '（' + posts.length + ' 篇）');
   };
-  r.onerror=function(){m.textContent='❌ 读取失败';m.className='msg err'};
+  r.onerror=function(){m.textContent=' 读取失败';m.className='msg err'};
   r.readAsText(f);
 }
 
@@ -1140,7 +1138,7 @@ function importMarkdownFiles(files){
         try{localStorage.setItem(BOX_KEY,JSON.stringify(g_posts))}catch(e){}
         render();
         updatePubBadge();
-        var msg = '✅ Markdown 导入完成！成功 ' + imported + ' 篇';
+        var msg = '  Markdown 导入完成！成功 ' + imported + ' 篇';
         if(errors.length) msg += '，失败 ' + errors.length + ' 个（' + errors.join('、') + '）';
         m.textContent = msg;
         m.className = errors.length ? 'msg err' : 'msg ok';
@@ -1159,7 +1157,7 @@ function publish(){
   updatePubBadge();
   updateExportArea();
   addLog('sync', '同步 ' + g_posts.length + ' 篇文章到主站');
-  alert('✅ 已同步到本地存储！当前浏览器访问主站将显示更新后的内容。\n\n📌 如需同步到所有用户，请下载下方 JSON 文件并替换仓库中的 data/posts.json 和 main.json，然后 git commit & push。');
+  alert('  已同步到本地存储！当前浏览器访问主站将显示更新后的内容。\n\n  如需同步到所有用户，请下载下方 JSON 文件并替换仓库中的 data/posts.json 和 main.json，然后 git commit & push。');
 }
 
 function unpublish(){
@@ -1177,7 +1175,7 @@ function deletePost(id){
   render();
   updateExportArea();
   addLog('delete', '删除文章 ID=' + id + '《' + (post?post.title:'') + '》');
-  alert('✅ 博文已删除！\n\n📌 请点击下方「下载 data/posts.json」和「下载 main.json」按钮，\n然后将下载的文件替换到项目根目录的对应文件，\n最后 git commit & push 以同步到所有端。');
+  alert('  博客文章已删除！\n\n  请点击下方「下载 data/posts.json」和「下载 main.json」按钮，\n然后将下载的文件替换到项目根目录的对应文件，\n最后 git commit & push 以同步到所有端。');
 }
 
 // ===== 选项卡 =====
@@ -1267,15 +1265,15 @@ function doPreview(){
     var box = document.getElementById('previewBox');
     box.style.display='';
     box.innerHTML = '<div class="pv-title">'+esc(post.title)+'</div>'
-      + '<div class="pv-meta">📅 '+esc(post.date)
+      + '<div class="pv-meta">  '+esc(post.date)
       + (post.tags&&post.tags.length?' · 🏷 '+post.tags.map(function(t){return esc(t)}).join('、'):'')
       + (post.images?' · 🖼 '+esc(post.images):'')
       + '</div>'
       + '<div class="pv-content">'+esc(post.content).replace(/\n/g,'<br>')+'</div>';
-    pubMsg('✅ 解析成功，确认无误后点击「提交到 GitHub + 网站」。','ok');
+    pubMsg('  解析成功，确认无误后点击「提交到 GitHub + 网站」。','ok');
   }catch(e){
     document.getElementById('previewBox').style.display='none';
-    pubMsg('❌ '+e.message,'err');
+    pubMsg(e.message,'err');
   }
 }
 
@@ -1284,12 +1282,12 @@ function submitPost(){
   // 合并输入区标签
   txt = mergeTagsToContent(txt);
   var post;
-  try{ post = parseTxtLocal(txt); }catch(e){ pubMsg('❌ '+e.message,'err'); return; }
+  try{ post = parseTxtLocal(txt); }catch(e){ pubMsg(e.message,'err'); return; }
 
-  if(!confirm('确认发布《'+post.title+'》？\n\n1️⃣ 网站将即时更新（全站访客可见）\n2️⃣ 自动推送到 GitHub 仓库并触发部署')) return;
+  if(!confirm('确认发布《'+post.title+'》？\n\n1️⃣1: 网站将即时更新（全站访客可见）\n 2: 自动推送到 GitHub 仓库并触发部署')) return;
 
   var btn = document.getElementById('btnSubmit');
-  btn.disabled=true; btn.textContent='⏳ 提交中…'; pubMsg('⏳ 正在提交…','');
+  btn.disabled=true; btn.textContent=' 提交中…'; pubMsg(' 正在提交…','');
 
   var headers = {
     'Content-Type':'text/plain; charset=utf-8',
@@ -1309,9 +1307,9 @@ function submitPost(){
         localStorage.setItem('omiblog_admin_sync','1');
         render();
       }
-      var msg = '✅ 发布成功！新文章 ID='+res.data.post.id+'，共 '+res.data.count+' 篇';
+      var msg = '  发布成功！新文章 ID='+res.data.post.id+'，共 '+res.data.count+' 篇';
       if(res.data.github && res.data.github.pushed){
-        msg += '。📦 已推送 GitHub（'+res.data.github.repo+'），Cloudflare 正在自动部署。';
+        msg += '。 已推送 GitHub（'+res.data.github.repo+'），Cloudflare 正在自动部署。';
       }
       if(res.data.warning) msg += '\n⚠️ '+res.data.warning;
       pubMsg(msg, (res.data.github&&res.data.github.pushed)?'ok':'err');
@@ -1323,10 +1321,10 @@ function submitPost(){
       updatePubBadge();
     })
     .catch(function(err){
-      pubMsg('❌ 提交失败：'+err.message,'err');
+      pubMsg(' 提交失败：'+err.message,'err');
     })
     .then(function(){
-      btn.disabled=false; btn.textContent='🚀 提交到 GitHub + 网站';
+      btn.disabled=false; btn.textContent='  提交到 GitHub + 网站';
     });
 }
 
@@ -1374,8 +1372,8 @@ function wire(){
     var f=this.files[0];
     if(!f)return;
     var r=new FileReader();
-    r.onload=function(e){document.getElementById('txtArea').value=e.target.result;pubMsg('📂 已载入 '+f.name+'，可点击「解析预览」查看。','');};
-    r.onerror=function(){pubMsg('❌ 文件读取失败','err')};
+    r.onload=function(e){document.getElementById('txtArea').value=e.target.result;pubMsg('  已载入 '+f.name+'，可点击「解析预览」查看。','');};
+    r.onerror=function(){pubMsg('  文件读取失败','err')};
     r.readAsText(f);
     this.value='';
   });
