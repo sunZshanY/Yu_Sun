@@ -8,6 +8,10 @@
 (function () {
     'use strict';
 
+    function T(key, fallback) {
+        return window.OmiI18n ? window.OmiI18n.t(key, fallback) : fallback;
+    }
+
     var PBKDF2_ITERATIONS = 310000;
     var listeners = [];
     var state = {
@@ -84,7 +88,7 @@
     /** 浏览器端 PBKDF2-SHA256，避免在 Workers 免费版里消耗服务端 CPU。 */
     async function deriveVerifier(password, salt) {
         if (!window.crypto || !window.crypto.subtle) {
-            throw new Error('当前环境不支持安全登录，请使用 HTTPS');
+            throw new Error(T('auth.httpsRequired', '当前环境不支持安全登录，请使用 HTTPS'));
         }
         var key = await crypto.subtle.importKey(
             'raw',
@@ -255,23 +259,23 @@
                 button.classList.add('auth-pill-loading');
                 button.disabled = true;
                 button.appendChild(el('span', 'auth-pill-spinner'));
-                button.appendChild(el('span', 'auth-pill-label', '登录'));
-                button.setAttribute('aria-label', '正在检查登录状态');
+                button.appendChild(el('span', 'auth-pill-label', T('common.login', '登录')));
+                button.setAttribute('aria-label', T('auth.checking', '正在检查登录状态'));
             } else if (state.user) {
                 button.classList.add('auth-pill-user');
                 button.appendChild(makeAvatar(state.user, 22));
                 button.appendChild(el('span', 'auth-pill-label',
                     state.user.displayName || state.user.username));
                 if (state.user.role === 'admin') {
-                    button.appendChild(el('span', 'auth-pill-admin', '管理'));
+                    button.appendChild(el('span', 'auth-pill-admin', T('auth.admin', '管理')));
                 }
                 button.setAttribute('aria-label',
-                    '账号：' + (state.user.displayName || state.user.username));
+                    T('auth.account', '账号：') + (state.user.displayName || state.user.username));
             } else {
                 button.classList.add('auth-pill-login');
                 button.appendChild(userIcon(17));
-                button.appendChild(el('span', 'auth-pill-label', '登录'));
-                button.setAttribute('aria-label', '登录或注册');
+                button.appendChild(el('span', 'auth-pill-label', T('common.login', '登录')));
+                button.setAttribute('aria-label', T('auth.loginOrRegister', '登录或注册'));
             }
 
             button.addEventListener('click', function () {
@@ -295,52 +299,52 @@
         modal.innerHTML =
             '<div class="auth-backdrop" data-auth-close></div>' +
             '<div class="auth-card" role="document">' +
-              '<button type="button" class="auth-close" data-auth-close aria-label="关闭">&times;</button>' +
+              '<button type="button" class="auth-close" data-auth-close aria-label="' + T('common.close', '关闭') + '">&times;</button>' +
               '<div class="auth-head">' +
                 '<span class="auth-head-icon" id="authHeadIcon" aria-hidden="true"></span>' +
-                '<h2 class="auth-heading" id="authModalTitle">登录 / 注册</h2>' +
-                '<p class="auth-subtitle" id="authSubtitle">登录后即可参与文章评论</p>' +
+                '<h2 class="auth-heading" id="authModalTitle">' + T('auth.modalTitle', '登录 / 注册') + '</h2>' +
+                '<p class="auth-subtitle" id="authSubtitle">' + T('auth.modalSubtitle', '登录后即可参与文章评论') + '</p>' +
               '</div>' +
               '<div class="auth-section" id="authLoggedOut">' +
                 '<div class="auth-github" id="authGithubBlock">' +
                   '<button type="button" class="auth-github-btn" id="authGithubBtn"></button>' +
-                  '<p class="auth-github-note">首次登录会自动创建账号，只保存公开资料。</p>' +
+                  '<p class="auth-github-note">' + T('auth.githubNote', '首次登录会自动创建账号，只保存公开资料。') + '</p>' +
                 '</div>' +
-                '<div class="auth-divider" id="authDivider"><span>或使用账号密码</span></div>' +
-                '<div class="auth-tabs" role="tablist" aria-label="登录方式">' +
-                  '<button type="button" class="auth-tab" data-auth-tab="login" role="tab" aria-selected="true">登录</button>' +
-                  '<button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">注册</button>' +
+                '<div class="auth-divider" id="authDivider"><span>' + T('auth.orPassword', '或使用账号密码') + '</span></div>' +
+                '<div class="auth-tabs" role="tablist" aria-label="' + T('auth.loginMethods', '登录方式') + '">' +
+                  '<button type="button" class="auth-tab" data-auth-tab="login" role="tab" aria-selected="true">' + T('auth.loginTab', '登录') + '</button>' +
+                  '<button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">' + T('auth.registerTab', '注册') + '</button>' +
                 '</div>' +
                 '<form class="auth-form" id="authLoginForm" novalidate>' +
-                  '<label class="auth-field"><span>用户名</span>' +
-                    '<input name="username" autocomplete="username" maxlength="20" placeholder="你的用户名" required>' +
+                  '<label class="auth-field"><span>' + T('auth.username', '用户名') + '</span>' +
+                    '<input name="username" autocomplete="username" maxlength="20" placeholder="' + T('auth.usernamePlaceholder', '你的用户名') + '" required>' +
                   '</label>' +
-                  '<label class="auth-field"><span>密码</span>' +
-                    '<input name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" required>' +
+                  '<label class="auth-field"><span>' + T('auth.password', '密码') + '</span>' +
+                    '<input name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="' + T('auth.passwordPlaceholder', '输入密码') + '" required>' +
                   '</label>' +
                   '<p class="auth-form-error" id="authLoginError" role="alert" hidden></p>' +
-                  '<button type="submit" class="auth-submit" id="authLoginSubmit">登录</button>' +
-                  '<p class="auth-form-note">之前用 GitHub 注册的账号，请点上方 GitHub 按钮登录。</p>' +
+                  '<button type="submit" class="auth-submit" id="authLoginSubmit">' + T('auth.loginTab', '登录') + '</button>' +
+                  '<p class="auth-form-note">' + T('auth.githubAccountNote', '之前用 GitHub 注册的账号，请点上方 GitHub 按钮登录。') + '</p>' +
                 '</form>' +
                 '<form class="auth-form" id="authRegisterForm" novalidate hidden>' +
-                  '<label class="auth-field"><span>用户名</span>' +
-                    '<input name="username" autocomplete="username" maxlength="20" placeholder="3-20 位，支持中文" required>' +
+                  '<label class="auth-field"><span>' + T('auth.username', '用户名') + '</span>' +
+                    '<input name="username" autocomplete="username" maxlength="20" placeholder="' + T('auth.usernamePlaceholderReg', '3-20 位，支持中文') + '" required>' +
                   '</label>' +
-                  '<label class="auth-field"><span>昵称（可选）</span>' +
-                    '<input name="displayName" autocomplete="nickname" maxlength="30" placeholder="显示在评论区的名字">' +
+                  '<label class="auth-field"><span>' + T('auth.displayName', '昵称（可选）') + '</span>' +
+                    '<input name="displayName" autocomplete="nickname" maxlength="30" placeholder="' + T('auth.displayNamePlaceholder', '显示在评论区的名字') + '">' +
                   '</label>' +
-                  '<label class="auth-field"><span>邮箱（可选）</span>' +
-                    '<input name="email" type="email" autocomplete="email" maxlength="255" placeholder="用于以后找回账号">' +
+                  '<label class="auth-field"><span>' + T('auth.email', '邮箱（可选）') + '</span>' +
+                    '<input name="email" type="email" autocomplete="email" maxlength="255" placeholder="' + T('auth.emailPlaceholder', '用于以后找回账号') + '">' +
                   '</label>' +
-                  '<label class="auth-field"><span>密码</span>' +
-                    '<input name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="至少 8 位" required>' +
+                  '<label class="auth-field"><span>' + T('auth.password', '密码') + '</span>' +
+                    '<input name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="' + T('auth.passwordPlaceholderReg', '至少 8 位') + '" required>' +
                   '</label>' +
-                  '<label class="auth-field"><span>确认密码</span>' +
-                    '<input name="confirm" type="password" autocomplete="new-password" maxlength="128" placeholder="再输一次" required>' +
+                  '<label class="auth-field"><span>' + T('auth.confirm', '确认密码') + '</span>' +
+                    '<input name="confirm" type="password" autocomplete="new-password" maxlength="128" placeholder="' + T('auth.confirmPlaceholder', '再输一次') + '" required>' +
                   '</label>' +
                   '<p class="auth-form-error" id="authRegisterError" role="alert" hidden></p>' +
-                  '<button type="submit" class="auth-submit" id="authRegisterSubmit">注册并登录</button>' +
-                  '<p class="auth-form-note">密码在浏览器端完成 PBKDF2 派生，服务端只保存不可逆摘要。</p>' +
+                  '<button type="submit" class="auth-submit" id="authRegisterSubmit">' + T('auth.registerSubmit', '注册并登录') + '</button>' +
+                  '<p class="auth-form-note">' + T('auth.registerNote', '密码在浏览器端完成 PBKDF2 派生，服务端只保存不可逆摘要。') + '</p>' +
                 '</form>' +
               '</div>' +
               '<div class="auth-section" id="authLoggedIn" hidden>' +
@@ -350,12 +354,12 @@
                     '<strong id="authAccountName"></strong>' +
                     '<span id="authAccountHandle"></span>' +
                   '</div>' +
-                  '<span class="auth-account-role" id="authAccountRole" hidden>馆长</span>' +
+                  '<span class="auth-account-role" id="authAccountRole" hidden>' + T('auth.role', '馆长') + '</span>' +
                 '</div>' +
-                '<p class="auth-account-note">你已登录，可以回到文章页发表评论。</p>' +
-                '<button type="button" class="auth-logout" id="authLogoutBtn">退出登录</button>' +
+                '<p class="auth-account-note">' + T('auth.accountNote', '你已登录，可以回到文章页发表评论。') + '</p>' +
+                '<button type="button" class="auth-logout" id="authLogoutBtn">' + T('auth.logout', '退出登录') + '</button>' +
               '</div>' +
-              '<p class="auth-footnote">登录即表示你同意本站保存公开资料与会话信息。</p>' +
+              '<p class="auth-footnote">' + T('auth.footnote', '登录即表示你同意本站保存公开资料与会话信息。') + '</p>' +
             '</div>';
 
         document.body.appendChild(modal);
@@ -363,7 +367,7 @@
         // GitHub 按钮内容
         var githubBtn = modal.querySelector('#authGithubBtn');
         githubBtn.appendChild(githubIcon(18));
-        githubBtn.appendChild(document.createTextNode('使用 GitHub 登录'));
+        githubBtn.appendChild(document.createTextNode(T('auth.githubLogin', '使用 GitHub 登录')));
 
         // 关闭
         modal.querySelectorAll('[data-auth-close]').forEach(function (node) {
@@ -393,18 +397,14 @@
         modal.querySelector('#authLogoutBtn').addEventListener('click', function () {
             var button = modal.querySelector('#authLogoutBtn');
             button.disabled = true;
-            button.textContent = '退出中…';
+            button.textContent = T('auth.logoutBusy', '退出中…');
             logout().finally(function () {
                 button.disabled = false;
-                button.textContent = '退出登录';
+                button.textContent = T('auth.logout', '退出登录');
                 close();
             });
         });
 
-        // Esc 关闭
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && modal && !modal.hidden) close();
-        });
     }
 
     function renderModal() {
@@ -427,8 +427,8 @@
         }
 
         if (loggedIn) {
-            title.textContent = '我的账号';
-            subtitle.textContent = '登录状态已同步到评论区';
+            title.textContent = T('auth.myAccount', '我的账号');
+            subtitle.textContent = T('auth.accountSubtitle', '登录状态已同步到评论区');
             var avatarSlot = modal.querySelector('#authAccountAvatar');
             avatarSlot.textContent = '';
             avatarSlot.appendChild(makeAvatar(state.user, 52));
@@ -439,10 +439,12 @@
             return;
         }
 
-        title.textContent = activeTab === 'register' ? '注册账号' : '登录';
+        title.textContent = activeTab === 'register'
+            ? T('auth.registerTitle', '注册账号')
+            : T('auth.loginTitle', '登录');
         subtitle.textContent = activeTab === 'register'
-            ? '创建账号后即可参与文章评论'
-            : '登录后即可参与文章评论';
+            ? T('auth.registerSubtitle', '创建账号后即可参与文章评论')
+            : T('auth.loginSubtitle', '登录后即可参与文章评论');
 
         var githubAvailable = !!(state.config && state.config.github);
         var passwordAvailable = !state.config || state.config.password !== false;
@@ -502,10 +504,10 @@
         if (!button) return;
         if (busy) {
             button.dataset.label = button.textContent;
-            button.textContent = text || '处理中…';
+            button.textContent = text || T('auth.submitBusy', '处理中…');
             button.disabled = true;
         } else {
-            button.textContent = button.dataset.label || '提交';
+            button.textContent = button.dataset.label || T('auth.submit', '提交');
             button.disabled = false;
         }
     }
@@ -520,11 +522,11 @@
         clearFormErrors();
 
         if (!username || !password) {
-            setFormError('#authLoginError', '请填写用户名和密码');
+            setFormError('#authLoginError', T('auth.needFields', '请填写用户名和密码'));
             return;
         }
 
-        setSubmitBusy(button, true, '登录中…');
+        setSubmitBusy(button, true, T('auth.loginBusy', '登录中…'));
         try {
             var saltResponse = await api('/api/auth/salt?username=' + encodeURIComponent(username));
             var verifier = await deriveVerifier(password, saltResponse.salt);
@@ -537,7 +539,7 @@
             close();
         } catch (failure) {
             setFormError('#authLoginError',
-                (failure.data && failure.data.message) || failure.message || '登录失败，请稍后再试');
+                (failure.data && failure.data.message) || failure.message || T('auth.loginFailed', '登录失败，请稍后再试'));
         } finally {
             setSubmitBusy(button, false);
         }
@@ -556,19 +558,19 @@
         clearFormErrors();
 
         if (!/^[A-Za-z0-9_\-\u4e00-\u9fa5]{3,20}$/.test(username)) {
-            setFormError('#authRegisterError', '用户名需为 3-20 位中文、字母、数字、下划线或短横线');
+            setFormError('#authRegisterError', T('auth.usernameInvalid', '用户名需为 3-20 位中文、字母、数字、下划线或短横线'));
             return;
         }
         if (password.length < 8) {
-            setFormError('#authRegisterError', '密码至少 8 位');
+            setFormError('#authRegisterError', T('auth.passwordShort', '密码至少 8 位'));
             return;
         }
         if (password !== confirm) {
-            setFormError('#authRegisterError', '两次输入的密码不一致');
+            setFormError('#authRegisterError', T('auth.passwordMismatch', '两次输入的密码不一致'));
             return;
         }
 
-        setSubmitBusy(button, true, '注册中…');
+        setSubmitBusy(button, true, T('auth.registerBusy', '注册中…'));
         try {
             var salt = randomSalt();
             var verifier = await deriveVerifier(password, salt);
@@ -587,11 +589,29 @@
             close();
         } catch (failure) {
             setFormError('#authRegisterError',
-                (failure.data && failure.data.message) || failure.message || '注册失败，请稍后再试');
+                (failure.data && failure.data.message) || failure.message || T('auth.registerFailed', '注册失败，请稍后再试'));
         } finally {
             setSubmitBusy(button, false);
         }
     }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal && !modal.hidden) close();
+    });
+
+    document.addEventListener('omi:languagechange', function () {
+        renderButtons();
+        if (!modal) return;
+        var wasOpen = !modal.hidden;
+        var tab = activeTab;
+        modal.remove();
+        modal = null;
+        buildModal();
+        activeTab = tab;
+        renderModal();
+        modal.hidden = !wasOpen;
+        if (wasOpen) document.body.style.overflow = 'hidden';
+    });
 
     // ---------- 启动 ----------
 

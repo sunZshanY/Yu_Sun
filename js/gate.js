@@ -7,6 +7,10 @@
 (function () {
     'use strict';
 
+    function T(key, fallback) {
+        return window.OmiI18n ? window.OmiI18n.t(key, fallback) : fallback;
+    }
+
     if (!/[\?&]admin/.test(location.search)) return;
 
     var EXPECT_USER_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
@@ -34,10 +38,10 @@
                 localStorage.setItem('adm_sesFlag', '1');
                 location.href = '_p/index.html';
             } else {
-                err.textContent = '凭证错误';
+                err.textContent = T('admin.invalid', '凭证错误');
             }
         }).catch(function () {
-            err.textContent = '当前环境不支持加密校验，请使用现代浏览器（需 HTTPS）';
+            err.textContent = T('admin.cryptoUnavailable', '当前环境不支持加密校验，请使用现代浏览器（需 HTTPS）');
         });
     }
 

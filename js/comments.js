@@ -8,6 +8,10 @@
 (function () {
     'use strict';
 
+    function T(key, fallback) {
+        return window.OmiI18n ? window.OmiI18n.t(key, fallback) : fallback;
+    }
+
     var section = document.getElementById('comments');
     if (!section) return;
 
@@ -101,10 +105,10 @@
         var date = new Date(value);
         if (isNaN(date.getTime())) return value || '';
         var diff = Date.now() - date.getTime();
-        if (diff < 60 * 1000) return '刚刚';
-        if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + ' 分钟前';
-        if (diff < 24 * 60 * 60 * 1000) return Math.floor(diff / 3600000) + ' 小时前';
-        if (diff < 7 * 24 * 60 * 60 * 1000) return Math.floor(diff / 86400000) + ' 天前';
+        if (diff < 60 * 1000) return T('comments.justNow', '刚刚');
+        if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + T('comments.minutesAgo', ' 分钟前');
+        if (diff < 24 * 60 * 60 * 1000) return Math.floor(diff / 3600000) + T('comments.hoursAgo', ' 小时前');
+        if (diff < 7 * 24 * 60 * 60 * 1000) return Math.floor(diff / 86400000) + T('comments.daysAgo', ' 天前');
         return date.getFullYear() + '-' +
             String(date.getMonth() + 1).padStart(2, '0') + '-' +
             String(date.getDate()).padStart(2, '0');
@@ -148,7 +152,9 @@
 
     function updateSubmitLabel() {
         if (submitEl.disabled) return;
-        submitEl.textContent = state.replyTo ? '发表回复' : '发表评论';
+        submitEl.textContent = state.replyTo
+            ? T('comments.replySubmit', '发表回复')
+            : T('comments.submit', '发表评论');
     }
 
     function renderComposeAvatar() {
@@ -165,11 +171,11 @@
             chip.appendChild(makeAvatar(state.user, 26));
             chip.appendChild(el('span', 'comments-user-name', state.user.displayName || state.user.username));
             if (state.user.role === 'admin') {
-                chip.appendChild(el('span', 'comment-admin-badge', '馆长'));
+                chip.appendChild(el('span', 'comment-admin-badge', T('comments.admin', '馆长')));
             }
             accountEl.appendChild(chip);
 
-            var logoutButton = el('button', 'comment-text-btn', '退出');
+            var logoutButton = el('button', 'comment-text-btn', T('comments.logout', '退出'));
             logoutButton.type = 'button';
             logoutButton.addEventListener('click', logout);
             accountEl.appendChild(logoutButton);
@@ -186,7 +192,7 @@
         authEl.hidden = false;
 
         if (state.authLoading) {
-            authEl.appendChild(el('p', 'comments-auth-note', '正在检查登录状态…'));
+            authEl.appendChild(el('p', 'comments-auth-note', T('comments.checking', '正在检查登录状态…')));
             return;
         }
 
@@ -194,14 +200,14 @@
             authEl.appendChild(el('p', 'comments-auth-error', state.authNotice));
         }
 
-        authEl.appendChild(el('p', 'comments-auth-title', '登录后参与评论'));
+        authEl.appendChild(el('p', 'comments-auth-title', T('comments.loginTitle', '登录后参与评论')));
 
-        var login = el('button', 'comment-login-btn', '登录 / 注册');
+        var login = el('button', 'comment-login-btn', T('comments.loginButton', '登录 / 注册'));
         login.type = 'button';
         login.addEventListener('click', function () { openAuth('login'); });
         authEl.appendChild(login);
         authEl.appendChild(el('p', 'comments-auth-note',
-            '支持 GitHub 或用户名密码登录，首次登录自动创建账号。'));
+            T('comments.loginNote', '支持 GitHub 或用户名密码登录，首次登录自动创建账号。')));
     }
 
     function findComment(list, id) {
@@ -237,7 +243,7 @@
 
     function removeComment(comment) {
         if (!state.user) return;
-        if (!window.confirm('确定删除这条评论吗？')) return;
+        if (!window.confirm(T('comments.deleteConfirm', '确定删除这条评论吗？'))) return;
 
         api('/api/comments/' + encodeURIComponent(comment.id), { method: 'DELETE' })
             .then(function () {
@@ -246,7 +252,7 @@
                 renderComments();
             })
             .catch(function (failure) {
-                window.alert((failure.data && failure.data.message) || '删除失败，请稍后再试');
+                window.alert((failure.data && failure.data.message) || T('comments.deleteFailed', '删除失败，请稍后再试'));
             });
     }
 
@@ -260,7 +266,7 @@
         meta.appendChild(el('span', 'comment-author', comment.user.displayName || comment.user.username));
         meta.appendChild(el('span', 'comment-handle', '@' + comment.user.username));
         if (comment.user.role === 'admin') {
-            meta.appendChild(el('span', 'comment-admin-badge', '馆长'));
+            meta.appendChild(el('span', 'comment-admin-badge', T('comments.admin', '馆长')));
         }
         var time = el('time', 'comment-time', formatTime(comment.created_at));
         time.dateTime = comment.created_at || '';
@@ -268,18 +274,18 @@
         body.appendChild(meta);
 
         body.appendChild(el('p', 'comment-content',
-            comment.status === 'deleted' ? '该评论已删除' : comment.content));
+            comment.status === 'deleted' ? T('comments.deleted', '该评论已删除') : comment.content));
 
         var actions = el('div', 'comment-actions');
         if (state.user && !isReply && comment.status !== 'deleted') {
-            var replyButton = el('button', 'comment-text-btn', '回复');
+            var replyButton = el('button', 'comment-text-btn', T('comments.reply', '回复'));
             replyButton.type = 'button';
             replyButton.addEventListener('click', function () { startReply(comment); });
             actions.appendChild(replyButton);
         }
         if (state.user && comment.status !== 'deleted' &&
             (state.user.id === comment.user.id || state.user.role === 'admin')) {
-            var deleteButton = el('button', 'comment-text-btn comment-text-danger', '删除');
+            var deleteButton = el('button', 'comment-text-btn comment-text-danger', T('comments.delete', '删除'));
             deleteButton.type = 'button';
             deleteButton.addEventListener('click', function () { removeComment(comment); });
             actions.appendChild(deleteButton);
@@ -316,7 +322,7 @@
 
     function loadComments() {
         state.serviceDown = false;
-        setStatus('正在加载评论…');
+        setStatus(T('comments.loading', '正在加载评论…'));
         return api('/api/comments?post=' + encodeURIComponent(state.postId))
             .then(function (data) {
                 state.comments = Array.isArray(data.comments) ? data.comments : [];
@@ -331,11 +337,11 @@
                 renderComments();
 
                 if (failure.data && failure.data.error === 'db_unbound') {
-                    setStatus('评论数据库尚未绑定，请按 db/README.md 配置 COMMENT_DB。', 'error');
+                    setStatus(T('comments.dbUnbound', '评论数据库尚未绑定，请按 db/README.md 配置 COMMENT_DB。'), 'error');
                 } else if (failure.data && failure.data.error === 'db_not_initialized') {
-                    setStatus('评论数据库尚未初始化，请执行 db/schema.d1.sql。', 'error');
+                    setStatus(T('comments.dbNotInit', '评论数据库尚未初始化，请执行 db/schema.d1.sql。'), 'error');
                 } else {
-                    setStatus('评论服务暂不可用，请稍后再试。', 'error');
+                    setStatus(T('comments.serviceUnavailable', '评论服务暂不可用，请稍后再试。'), 'error');
                 }
             });
     }
@@ -351,16 +357,16 @@
 
         var content = inputEl.value.trim();
         if (!content) {
-            showError('写点什么再发吧');
+            showError(T('comments.emptyError', '写点什么再发吧'));
             return;
         }
         if (content.length > 2000) {
-            showError('评论最多 2000 个字符');
+            showError(T('comments.tooLong', '评论最多 2000 个字符'));
             return;
         }
 
         submitEl.disabled = true;
-        submitEl.textContent = '发表中…';
+        submitEl.textContent = T('comments.posting', '发表中…');
 
         api('/api/comments', {
             method: 'POST',
@@ -372,7 +378,7 @@
             })
         }).then(function (data) {
             var comment = data && data.comment;
-            if (!comment) throw new Error('返回数据异常');
+            if (!comment) throw new Error(T('comments.badResponse', '返回数据异常'));
 
             if (comment.parent_id) {
                 var parent = findComment(state.comments, comment.parent_id);
@@ -398,9 +404,9 @@
                     state.user = null;
                     renderAuth();
                 }
-                showError('登录已过期，请重新登录');
+                showError(T('comments.loginExpired', '登录已过期，请重新登录'));
             } else {
-                showError((failure.data && failure.data.message) || '发表失败，请稍后再试');
+                showError((failure.data && failure.data.message) || T('comments.postFailed', '发表失败，请稍后再试'));
             }
         }).finally(function () {
             submitEl.disabled = false;
@@ -423,7 +429,7 @@
         if (window.OmiAuth) {
             window.OmiAuth.open(tab || 'login');
         } else {
-            window.alert('登录组件加载失败，请刷新页面');
+            window.alert(T('comments.loginComponentFailed', '登录组件加载失败，请刷新页面'));
         }
     }
 
@@ -459,18 +465,18 @@
         var code = params.get('comment_auth');
         if (!code) return '';
         var messages = {
-            unconfigured: 'GitHub 登录尚未配置，请先在 Cloudflare 设置 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET。',
-            state_mismatch: '登录状态已过期，请重新点击登录。',
-            access_denied: '你取消了 GitHub 授权。',
-            token_exchange_failed: 'GitHub 登录失败，请稍后再试。',
-            profile_failed: '读取 GitHub 资料失败，请稍后再试。',
-            username_conflict: '这个用户名已经关联了另一个 GitHub 账号，请换一个用户名或联系站长。',
-            oauth_failed: '登录未完成，请稍后再试。'
+            unconfigured: T('comments.oauth.unconfigured', 'GitHub 登录尚未配置，请先在 Cloudflare 设置 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET。'),
+            state_mismatch: T('comments.oauth.state_mismatch', '登录状态已过期，请重新点击登录。'),
+            access_denied: T('comments.oauth.access_denied', '你取消了 GitHub 授权。'),
+            token_exchange_failed: T('comments.oauth.token_exchange_failed', 'GitHub 登录失败，请稍后再试。'),
+            profile_failed: T('comments.oauth.profile_failed', '读取 GitHub 资料失败，请稍后再试。'),
+            username_conflict: T('comments.oauth.username_conflict', '这个用户名已经关联了另一个 GitHub 账号，请换一个用户名或联系站长。'),
+            oauth_failed: T('comments.oauth.oauth_failed', '登录未完成，请稍后再试。')
         };
         var clean = new URL(location.href);
         clean.searchParams.delete('comment_auth');
         history.replaceState(null, '', clean.pathname + clean.search + clean.hash);
-        return messages[code] || '登录未完成，请稍后再试。';
+        return messages[code] || T('comments.oauth.generic', '登录未完成，请稍后再试。');
     }
 
     function init(post) {
@@ -487,6 +493,15 @@
     document.addEventListener('omi:article-loaded', function (event) {
         var post = event.detail && event.detail.post;
         init(post);
+    });
+
+    document.addEventListener('omi:languagechange', function () {
+        if (!state.postId) return;
+        updateCharCount();
+        updateSubmitLabel();
+        renderAuth();
+        renderComments();
+        if (state.serviceDown) loadComments();
     });
 
     // 兜底：如果 read.js 在监听器挂载前就完成了渲染，直接按 URL 里的 post 初始化。

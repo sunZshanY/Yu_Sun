@@ -10,6 +10,10 @@
 (function() {
     'use strict';
 
+    function T(key, fallback) {
+        return window.OmiI18n ? window.OmiI18n.t(key, fallback) : fallback;
+    }
+
     // ========== 常量 ==========
     var IMG_API_WIDE = '/api/bg';
     var BG_TICK = 60000;
@@ -20,6 +24,7 @@
     var bgLooper = null;
     var g_currentBgSrc = null;
     var g_currentBgIsApi = false;
+    var g_apiStatusState = 'checking';
     var watchingId = null;
     var g_selectedTags = []; // 标签筛选（与搜索联动）
 
@@ -99,18 +104,21 @@
 
     function _setApiStatus(state) {
         if (!E.apiDot || !E.apiLabel) return;
+        g_apiStatusState = state || 'checking';
         E.apiDot.classList.remove('connected', 'fallback');
         E.apiLabel.classList.remove('connected', 'fallback');
         if (state === 'online') {
             E.apiDot.classList.add('connected');
             E.apiLabel.classList.add('connected');
-            E.apiLabel.textContent = '雫API在线';
+            E.apiLabel.textContent = T('api.online', '雫API在线');
         } else if (state === 'fallback') {
             E.apiDot.classList.add('fallback');
             E.apiLabel.classList.add('fallback');
-            E.apiLabel.textContent = '本地壁纸';
+            E.apiLabel.textContent = T('api.fallback', '本地壁纸');
+        } else if (state === 'checking') {
+            E.apiLabel.textContent = T('topbar.apiChecking', '雫API检测中');
         } else {
-            E.apiLabel.textContent = '离线';
+            E.apiLabel.textContent = T('api.offline', '离线');
         }
     }
 
@@ -198,13 +206,13 @@
         var infoEl = document.getElementById('wallpaperInfo');
         if (!infoEl) return;
         if (g_currentBgSrc) {
-            var label = g_currentBgIsApi ? '雫API' : '本地壁纸';
+            var label = g_currentBgIsApi ? T('wallpaper.api', '雫API') : T('wallpaper.local', '本地壁纸');
             var fileName = g_currentBgSrc.split('/').pop().split('?')[0];
             if (fileName.length > 28) fileName = fileName.slice(0, 25) + '...';
             infoEl.textContent = label + ' | ' + fileName;
             infoEl.title = g_currentBgSrc;
         } else {
-            infoEl.textContent = '等待加载...';
+            infoEl.textContent = T('wallpaper.waiting', '等待加载...');
             infoEl.title = '';
         }
     }
@@ -298,7 +306,7 @@
     function _eyeShow(v) {
         if (E.visitorCount) { var n = typeof v==='number'?v:(parseInt(localStorage.getItem(EYE_KEY),10)||0); E.visitorCount.textContent = n; }
     }
-    window._resetEye = function() { localStorage.setItem(EYE_KEY,'0'); _eyeShow(0); _pop('计数已归零','success'); };
+    window._resetEye = function() { localStorage.setItem(EYE_KEY,'0'); _eyeShow(0); _pop(T('count.reset', '计数已归零'), 'success'); };
 
     // ========== 弹窗 ==========
     window.openModal = function(id) {
@@ -345,7 +353,7 @@
             (Array.isArray(b.tags) ? b.tags : []).forEach(function(t){ map[t] = (map[t] || 0) + 1; });
         });
         var tags = Object.keys(map).sort(function(a,b){ return (map[b] - map[a]) || a.localeCompare(b); });
-        var h = '<button type="button" class="filter-chip' + (g_selectedTags.length === 0 ? ' active' : '') + '" data-tag="">全部</button>';
+        var h = '<button type="button" class="filter-chip' + (g_selectedTags.length === 0 ? ' active' : '') + '" data-tag="">' + _safeHTML(T('blog.allTags', '全部')) + '</button>';
         tags.forEach(function(t){
             var on = g_selectedTags.indexOf(t) !== -1;
             h += '<button type="button" class="filter-chip' + (on ? ' active' : '') + '" data-tag="' + _safeAttr(t) + '">' + _safeHTML(t) + '</button>';
@@ -362,7 +370,7 @@
         });
 
         E.blogList.innerHTML = '';
-        if (!f.length) { E.blogList.style.display='none'; E.blogEmpty.classList.remove('hidden'); E.blogEmpty.querySelector('.empty-subtitle').textContent=(s||g_selectedTags.length)?'没有匹配的结果…':'敬请期待新文章~'; return; }
+        if (!f.length) { E.blogList.style.display='none'; E.blogEmpty.classList.remove('hidden'); E.blogEmpty.querySelector('.empty-subtitle').textContent=(s||g_selectedTags.length)?T('blog.noResults','没有匹配的结果…'):T('blog.comingSoon','敬请期待新文章~'); return; }
         E.blogList.style.display=''; E.blogEmpty.classList.add('hidden');
 
         f.forEach(function(b){
@@ -375,7 +383,7 @@
             } else if (imgs.length > 1) {
                 picH = '<div class="blog-images-grid">' + imgs.map(function(src){ return '<div class="blog-image-wrapper">' + _imgTag(b.title, src) + '</div>'; }).join('') + '</div>';
             }
-            card.innerHTML='<div class="blog-date">'+_safeHTML(b.date)+'</div><h3 class="blog-card-title" title="点击查看完整文章">'+_safeHTML(b.title)+'</h3>'+picH+'<div class="blog-body"><p>'+_safeHTML(b.content)+'</p></div><div class="blog-tags-row">'+tagsH+'</div><span class="read-more" data-action="expand">展开阅读 ↓</span>';
+            card.innerHTML='<div class="blog-date">'+_safeHTML(b.date)+'</div><h3 class="blog-card-title" title="'+_safeAttr(T('blog.cardTitle','点击查看完整文章'))+'">'+_safeHTML(b.title)+'</h3>'+picH+'<div class="blog-body"><p>'+_safeHTML(b.content)+'</p></div><div class="blog-tags-row">'+tagsH+'</div><span class="read-more" data-action="expand">'+_safeHTML(T('blog.readMore','展开阅读 ↓'))+'</span>';
             E.blogList.appendChild(card);
         });
     }
@@ -392,12 +400,12 @@
             if (isExpanded) {
                 card.classList.remove('expanded');
                 rm.setAttribute('data-action', 'expand');
-                rm.innerHTML = '展开阅读 ↓';
+                rm.textContent = T('blog.readMore', '展开阅读 ↓');
                 if (body) body.scrollTop = 0;
             } else {
                 card.classList.add('expanded');
                 rm.setAttribute('data-action', 'collapse');
-                rm.innerHTML = '收起内容 ↑';
+                rm.textContent = T('blog.showLess', '收起内容 ↑');
             }
             return;
         }
@@ -409,7 +417,7 @@
     }
 
     // ========== 灯箱 ==========
-    window.openLightbox = function(src) { var ex=document.querySelector('.lightbox-overlay'); if(ex)ex.remove(); var o=document.createElement('div'); o.className='lightbox-overlay'; o.innerHTML='<img src="'+_safeAttr(src)+'" alt="放大查看">'; o.addEventListener('click',function(){o.remove();}); document.body.appendChild(o); };
+    window.openLightbox = function(src) { var ex=document.querySelector('.lightbox-overlay'); if(ex)ex.remove(); var o=document.createElement('div'); o.className='lightbox-overlay'; o.innerHTML='<img src="'+_safeAttr(src)+'" alt="'+_safeAttr(T('lightbox.alt','放大查看'))+'">'; o.addEventListener('click',function(){o.remove();}); document.body.appendChild(o); };
 
     // ========== storage 事件 ==========
     function _onStoreChange(evt) {
@@ -418,6 +426,18 @@
             case BOX_KEY: _loadPosts().then(function(){ _paintTagFilter(); _paintPosts(); }); break;
             case EYE_KEY: _eyeShow(null); break;
         }
+    }
+
+    // ========== 语言切换 ==========
+    function _onLanguageChange() {
+        _setApiStatus(g_apiStatusState);
+        _updateWallpaperInfo();
+        g_selectedTags = [];
+        if (E.blogSearch) E.blogSearch.value = '';
+        _loadPosts().then(function () {
+            _paintTagFilter();
+            _paintPosts();
+        });
     }
 
     // ========== 事件绑线 ==========
@@ -444,7 +464,7 @@
         E.detailShareBtn.addEventListener('click', function(){
             if(!watchingId)return;
             var link=location.origin+location.pathname.replace(/[^/]*$/,'')+'read.html?post='+watchingId;
-            navigator.clipboard.writeText(link).then(function(){_pop('链接已复制','success');}).catch(function(){_pop('复制失败','error');});
+            navigator.clipboard.writeText(link).then(function(){_pop(T('toast.linkCopied','链接已复制'),'success');}).catch(function(){_pop(T('toast.copyFailed','复制失败'),'error');});
         });
         $$('.modal').forEach(function(m){ m.addEventListener('click', _backdropClick); });
 
@@ -455,6 +475,7 @@
         });
 
         window.addEventListener('storage', _onStoreChange, false);
+        document.addEventListener('omi:languagechange', _onLanguageChange);
 
         // 读取 URL 参数：?post=xxx 跳转到阅读页
         var params=new URLSearchParams(location.search);
@@ -463,6 +484,8 @@
 
     // ========== 入口 ==========
     async function _kickstart() {
+        _setApiStatus('checking');
+        _updateWallpaperInfo();
         _eyeBump();
         _wireItUp();
         _startHeartbeat();

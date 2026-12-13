@@ -15,6 +15,10 @@
 (function () {
     'use strict';
 
+    function T(key, fallback) {
+        return window.OmiI18n ? window.OmiI18n.t(key, fallback) : fallback;
+    }
+
     var LIST_URL = 'data/music.json';
     var LIST_CACHE_KEY = 'omia.music.playlist.v1';
     var FETCH_TIMEOUT = 8000;
@@ -100,8 +104,8 @@
         if (!fab || !playIcon || !playBtn) return;
         fab.classList.toggle('playing', !!on);
         playIcon.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
-        playBtn.setAttribute('aria-label', on ? '暂停' : (currentFailed ? '重试播放' : '播放'));
-        playBtn.title = on ? '暂停' : (currentFailed ? '重试播放' : '播放');
+        playBtn.setAttribute('aria-label', on ? T('music.pause', '暂停') : (currentFailed ? T('music.retry', '重试播放') : T('music.play', '播放')));
+        playBtn.title = on ? T('music.pause', '暂停') : (currentFailed ? T('music.retry', '重试播放') : T('music.play', '播放'));
     }
 
     function setStatus(text, isError) {
@@ -114,7 +118,7 @@
         if (!artistEl) return;
         artistEl.classList.remove('error');
         var t = playlist[index];
-        artistEl.textContent = t ? (t.artist || '') : '点击下方曲目开始';
+        artistEl.textContent = t ? (t.artist || '') : T('music.startHint', '点击下方曲目开始');
     }
 
     function setCurrent(i) {
@@ -198,7 +202,7 @@
         if (listState === 'loading' && !playlist.length) {
             var loading = document.createElement('li');
             loading.className = 'music-empty';
-            loading.textContent = '正在加载播放列表…';
+            loading.textContent = T('music.loadingList', '正在加载播放列表…');
             loading.style.cursor = 'default';
             listEl.appendChild(loading);
             return;
@@ -207,7 +211,7 @@
         if (!playlist.length) {
             var empty = document.createElement('li');
             empty.className = 'music-empty';
-            empty.textContent = '播放列表为空，编辑 data/music.json 添加歌曲';
+            empty.textContent = T('music.emptyList', '播放列表为空，编辑 data/music.json 添加歌曲');
             empty.style.cursor = 'default';
             listEl.appendChild(empty);
             return;
@@ -216,12 +220,12 @@
         playlist.forEach(function (t, i) {
             var playable = hasPlayable(i);
             var li = document.createElement('li');
-            li.title = (t.title || ('曲目 ' + (i + 1))) + (t.artist ? ' - ' + t.artist : '') +
-                (playable ? '' : '（暂无音频）');
+            li.title = (t.title || (T('music.track', '曲目 ') + (i + 1))) + (t.artist ? ' - ' + t.artist : '') +
+                (playable ? '' : T('music.noAudioShort', '（暂无音频）'));
             if (!playable) li.classList.add('unavailable');
             li.innerHTML = '<span class="music-item-title"></span><span class="music-item-artist"></span>';
-            li.querySelector('.music-item-title').textContent = t.title || ('曲目 ' + (i + 1));
-            li.querySelector('.music-item-artist').textContent = t.artist || (playable ? '' : '暂无音频');
+            li.querySelector('.music-item-title').textContent = t.title || (T('music.track', '曲目 ') + (i + 1));
+            li.querySelector('.music-item-artist').textContent = t.artist || (playable ? '' : T('music.noAudio', '暂无音频'));
             li.addEventListener('click', function () { loadTrack(i, true); });
             listEl.appendChild(li);
         });
@@ -264,15 +268,15 @@
     function updateMeta() {
         var t = playlist[index];
         if (!t) {
-            if (titleEl) titleEl.textContent = '未在播放';
+            if (titleEl) titleEl.textContent = T('music.notPlaying', '未在播放');
             if (artistEl) {
                 artistEl.classList.remove('error');
-                artistEl.textContent = '点击下方曲目开始';
+                artistEl.textContent = T('music.startHint', '点击下方曲目开始');
             }
             setCover('');
             return;
         }
-        if (titleEl) titleEl.textContent = t.title || ('曲目 ' + (index + 1));
+        if (titleEl) titleEl.textContent = t.title || (T('music.track', '曲目 ') + (index + 1));
         restoreArtist();
         setCover(t.cover);
     }
@@ -337,10 +341,10 @@
             if (!wantPlay) setPlaying(false);
         });
         audio.addEventListener('waiting', function () {
-            if (wantPlay && !audio.error) setStatus('缓冲中…');
+            if (wantPlay && !audio.error) setStatus(T('music.buffering', '缓冲中…'));
         });
         audio.addEventListener('stalled', function () {
-            if (wantPlay && !audio.error) setStatus('网络较慢，缓冲中…');
+            if (wantPlay && !audio.error) setStatus(T('music.slowBuffering', '网络较慢，缓冲中…'));
         });
         audio.addEventListener('ended', function () {
             resumeAt = 0;
@@ -406,7 +410,7 @@
             wantPlay = false;
             loadPending = false;
             setPlaying(false);
-            setStatus('浏览器阻止了自动播放，请点击播放按钮', true);
+            setStatus(T('music.autoplayBlocked', '浏览器阻止了自动播放，请点击播放按钮'), true);
             return;
         }
         // NotSupportedError 会同时触发 error 事件，交给统一错误处理，避免重复切换音源
@@ -423,14 +427,14 @@
             try { audio.pause(); } catch (e) { /* ignore */ }
         }
         setPlaying(true);
-        setStatus('网络已断开，恢复后将自动继续…', true);
+        setStatus(T('music.networkOffline', '网络已断开，恢复后将自动继续…'), true);
     }
 
     function tryNextSource() {
         if (sourceIndex >= sources.length - 1) return false;
         sourceIndex++;
         retryCount = 0;
-        setStatus('正在尝试备用音频地址…');
+        setStatus(T('music.tryingBackup', '正在尝试备用音频地址…'));
         setPlaying(true);
         startSource();
         return true;
@@ -445,7 +449,7 @@
                 waitForNetwork();
                 return;
             }
-            setStatus('正在重新连接…');
+            setStatus(T('music.reconnecting', '正在重新连接…'));
             setPlaying(true);
             startSource();
         }, delay);
@@ -463,23 +467,23 @@
         }
         setPlaying(false);
         markItemError(index, true);
-        setStatus(reason + '，点击播放重试', true);
+        setStatus(reason + T('music.clickRetrySuffix', '，点击播放重试'), true);
 
         var total = playableCount();
         if (total > 1 && consecutiveFailures < total) {
-            setStatus(reason + '，即将尝试下一首…', true);
+            setStatus(reason + T('music.nextSoonSuffix', '，即将尝试下一首…'), true);
             autoNextTimer = setTimeout(function () {
                 autoNextTimer = null;
                 if (wantPlay) return;
                 var n = findPlayable(index, 1);
                 if (n < 0) {
-                    setStatus('播放失败，请检查网络后点击播放重试', true);
+                    setStatus(T('music.playFailed', '播放失败，请检查网络后点击播放重试'), true);
                     return;
                 }
                 loadTrack(n, true, { fromFailure: true });
             }, AUTO_NEXT_DELAY);
         } else if (total > 1) {
-            setStatus('网络异常，播放列表中的曲目都无法播放，请稍后重试', true);
+            setStatus(T('music.allFailed', '网络异常，播放列表中的曲目都无法播放，请稍后重试'), true);
         }
     }
 
@@ -505,7 +509,7 @@
             try { audio.pause(); } catch (e) { /* ignore */ }
         }
         if (tryNextSource()) return;
-        failCurrent('音频文件无法播放');
+        failCurrent(T('music.fileUnplayable', '音频文件无法播放'));
     }
 
     function handleMediaError() {
@@ -526,7 +530,9 @@
         // 格式不支持 / 解码失败：优先切换备用地址，不建议原地重试
         if (code === 3 || code === 4) {
             if (tryNextSource()) return;
-            failCurrent(code === 4 ? '音频文件不存在或格式不支持' : '音频解码失败');
+            failCurrent(code === 4
+                ? T('music.fileMissing', '音频文件不存在或格式不支持')
+                : T('music.decodeFailed', '音频解码失败'));
             return;
         }
 
@@ -535,11 +541,11 @@
 
         if (retryCount < MAX_NETWORK_RETRIES) {
             retryCount++;
-            setStatus('网络异常，正在重试（' + retryCount + '/' + MAX_NETWORK_RETRIES + '）…', true);
+            setStatus(T('music.retryCountPrefix', '网络异常，正在重试（') + retryCount + '/' + MAX_NETWORK_RETRIES + T('music.retryCountSuffix', '）…'), true);
             setPlaying(true);
             scheduleRetry(RETRY_DELAYS[retryCount - 1] || 5000);
         } else {
-            failCurrent('网络异常，多次重试仍无法播放');
+            failCurrent(T('music.multipleRetriesFailed', '网络异常，多次重试仍无法播放'));
         }
     }
 
@@ -557,11 +563,11 @@
 
         if (retryCount < MAX_NETWORK_RETRIES) {
             retryCount++;
-            setStatus('网络较慢，正在重新连接（' + retryCount + '/' + MAX_NETWORK_RETRIES + '）…', true);
+            setStatus(T('music.slowReconnectPrefix', '网络较慢，正在重新连接（') + retryCount + '/' + MAX_NETWORK_RETRIES + T('music.retryCountSuffix', '）…'), true);
             setPlaying(true);
             startSource();
         } else {
-            failCurrent('网络连接超时');
+            failCurrent(T('music.timeout', '网络连接超时'));
         }
     }
 
@@ -595,7 +601,7 @@
         lastErrorAt = 0;
         lastErrorSrc = '';
         lastErrorCode = -1;
-        setStatus(resumeAt > 0.5 ? '正在恢复播放…' : '加载中…');
+        setStatus(resumeAt > 0.5 ? T('music.resume', '正在恢复播放…') : T('music.loading', '加载中…'));
 
         try {
             audio.src = url;
@@ -648,7 +654,7 @@
             updateMeta();
             setCurrent(i);
             markItemError(i, true);
-            setStatus('该曲目暂无音频地址，请检查 data/music.json', true);
+            setStatus(T('music.noSource', '该曲目暂无音频地址，请检查 data/music.json'), true);
             return;
         }
 
@@ -677,13 +683,15 @@
     function startPlayback() {
         ensureAudio();
         if (!playlist.length) {
-            setStatus(listState === 'loading' ? '播放列表正在加载…' : '播放列表为空，无法播放', true);
+            setStatus(listState === 'loading'
+                ? T('music.listLoading', '播放列表正在加载…')
+                : T('music.listEmptyCannotPlay', '播放列表为空，无法播放'), true);
             return;
         }
         if (index < 0 || !hasPlayable(index)) {
             var first = firstPlayable();
             if (first < 0) {
-                setStatus('播放列表中没有可播放的音频', true);
+                setStatus(T('music.noPlayable', '播放列表中没有可播放的音频'), true);
                 return;
             }
             loadTrack(first, true);
@@ -723,7 +731,7 @@
         clearAutoNext();
         var n = findPlayable(index, 1);
         if (n < 0) {
-            setStatus('播放列表中没有可播放的音频', true);
+            setStatus(T('music.noPlayable', '播放列表中没有可播放的音频'), true);
             return;
         }
         loadTrack(n, true);
@@ -734,7 +742,7 @@
         clearAutoNext();
         var n = findPlayable(index, -1);
         if (n < 0) {
-            setStatus('播放列表中没有可播放的音频', true);
+            setStatus(T('music.noPlayable', '播放列表中没有可播放的音频'), true);
             return;
         }
         loadTrack(n, true);
@@ -760,7 +768,7 @@
         if (!panel || !fab) return;
         panel.classList.toggle('open', on);
         fab.setAttribute('aria-expanded', String(on));
-        fab.setAttribute('aria-label', on ? '收起音乐播放器' : '打开音乐播放器');
+        fab.setAttribute('aria-label', on ? T('music.close', '收起音乐播放器') : T('music.open', '打开音乐播放器'));
     }
 
     function wire() {
@@ -796,7 +804,7 @@
         window.addEventListener('online', function () {
             if (!wantPlay || !currentTrack || !sources.length) return;
             retryCount = 0;
-            setStatus('网络已恢复，正在继续播放…');
+            setStatus(T('music.networkRestored', '网络已恢复，正在继续播放…'));
             setPlaying(true);
             if (!audio || audio.paused || audio.error || audio.readyState === 0) {
                 startSource();
@@ -919,6 +927,16 @@
         });
     }
 
+    document.addEventListener('omi:languagechange', function () {
+        renderList();
+        setPlaying(wantPlay);
+        openPanel(panel ? panel.classList.contains('open') : false);
+        if (!playlist[index]) updateMeta();
+    });
+
+    setPlaying(false);
+    openPanel(false);
+    updateMeta();
     wire();
     ensureAudio();
     startWatchdog();
