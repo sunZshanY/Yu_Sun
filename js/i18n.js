@@ -150,6 +150,10 @@
         'wallpaper.api': 'Shizuku API',
         'wallpaper.local': 'Local wallpaper',
         'wallpaper.waiting': 'Loading…',
+        'wallpaper.names.columbia': 'Colombia.jpg',
+        'wallpaper.names.oshiNoKo': 'Oshi no Ko.jpg',
+        'wallpaper.names.spark': 'Spark.jpg',
+        'wallpaper.names.zhuangFangyi': 'Zhuang Fangyi.jpg',
         'api.online': 'Shizuku API online',
         'api.fallback': 'Local wallpaper',
         'api.offline': 'Offline',
@@ -168,7 +172,7 @@
         'intro.name': '<strong>Name:</strong> Yu Sun',
         'intro.gender': '<strong>Gender:</strong> Male',
         'intro.identity': '<strong>Identity:</strong> Vocational high-school student / programming enthusiast / gamer',
-        'intro.attribute': '<strong>Attribute:</strong> Rolling log',
+        'intro.attribute': '<strong>Attribute:</strong> Pure slut &amp; Turing',
         'intro.status': '<strong>Status:</strong> Rolling log',
         'intro.dream': '<strong>Dream:</strong> Keep improving my skills and channel Turing himself',
         'intro.interests': 'Interests',
@@ -180,7 +184,7 @@
         'intro.monster': '<strong>Monster Energy</strong> — Black Monster is great; Pink Monster is a letdown',
         'intro.games': 'Games',
         'intro.bluearchive': '<strong>Blue Archive</strong>&ensp; — A Shiroko fan',
-        'intro.maimaiRating': 'maimai DX <del>rating: 13414</del> awmc',
+        'intro.maimaiRating': 'maimai DX <del>rating: 13417</del> awmc',
         'intro.deltaGame': '<strong>Delta Force</strong>&ensp; All-Out Warfare only',
         'intro.tags': 'Mystery tags',
         'intro.sys': 'Currently daily-driving Debian 13',
@@ -361,7 +365,7 @@
         'splash.hint': 'Click anywhere to enter',
         'splash.welcome': 'Welcome to my website',
         'notfound.title': '404 - Page not found | Omia-chan\'s Blog',
-        'notfound.message': 'This page has wandered off meow. It may have been removed or the address is wrong.',
+        'notfound.message': 'This page is missing meow. It may be a network connection problem, or the site owner deleted the article meow.',
         'notfound.back': 'Back to home meow~'
     };
 

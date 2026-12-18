@@ -354,6 +354,14 @@ class FrontendTests(unittest.TestCase):
             "The Earth chart is pretty satisfying")
         expect(self.page.locator(".hero-title")).to_have_text("Welcome to my website")
         expect(self.page.locator(".hero-subtitle")).to_have_text("My name is Yu Sun")
+        expect(self.page.locator('[data-i18n="intro.attribute"]')).to_have_text(
+            "Attribute: Pure slut & Turing")
+        expect(self.page.locator('[data-i18n="intro.maimaiRating"]')).to_have_text(
+            "maimai DX rating: 13417 awmc")
+        wallpaper = self.page.locator("#wallpaperInfo")
+        expect(wallpaper).to_contain_text("Local wallpaper |")
+        self.assertNotIn("本地壁纸", wallpaper.text_content())
+        self.assertNotRegex(wallpaper.text_content(), r"[\u4e00-\u9fff]")
         expect(toggle).to_have_text("中文")
 
         self.page.reload()
@@ -369,7 +377,7 @@ class FrontendTests(unittest.TestCase):
     def test_splash_screen_shows_greeting_and_enters_home(self):
         self.goto("index.html")
         expect(self.page.locator(".title")).to_have_text("Hello My name is Yu Sun")
-        expect(self.page.locator(".welcome")).to_have_text("欢迎来到我的网页")
+        expect(self.page.locator(".welcome")).to_have_text("欢迎来到我的博客网站")
         self.page.mouse.click(5, 5)
         expect(self.page.locator(".rinui-topbar")).to_be_visible()
         expect(self.page.locator(".hero-title")).to_have_text("欢迎来到我的网页")

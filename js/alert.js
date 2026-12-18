@@ -202,13 +202,28 @@
     }
 
     // ========== 壁纸信息展示 ==========
+    var WALLPAPER_NAME_KEYS = {
+        '哥伦比亚.jpg': 'wallpaper.names.columbia',
+        '我推的孩子.jpg': 'wallpaper.names.oshiNoKo',
+        '火花.jpg': 'wallpaper.names.spark',
+        '庄方宜.jpg': 'wallpaper.names.zhuangFangyi'
+    };
+
+    function _wallpaperDisplayName(src) {
+        var fileName = src.split('/').pop().split('?')[0];
+        try { fileName = decodeURIComponent(fileName); } catch (error) {}
+        var nameKey = WALLPAPER_NAME_KEYS[fileName];
+        if (nameKey) fileName = T(nameKey, fileName);
+        if (fileName.length > 28) fileName = fileName.slice(0, 25) + '...';
+        return fileName;
+    }
+
     function _updateWallpaperInfo() {
         var infoEl = document.getElementById('wallpaperInfo');
         if (!infoEl) return;
         if (g_currentBgSrc) {
             var label = g_currentBgIsApi ? T('wallpaper.api', '雫API') : T('wallpaper.local', '本地壁纸');
-            var fileName = g_currentBgSrc.split('/').pop().split('?')[0];
-            if (fileName.length > 28) fileName = fileName.slice(0, 25) + '...';
+            var fileName = _wallpaperDisplayName(g_currentBgSrc);
             infoEl.textContent = label + ' | ' + fileName;
             infoEl.title = g_currentBgSrc;
         } else {
