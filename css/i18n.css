@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Language switch — shared by the splash, home, article and 404 pages.
+   Uses the RinUI tokens when available and sensible dark-page fallbacks
+   everywhere else.
+   ========================================================================== */
+
+.lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--rinui-border, rgba(255, 255, 255, 0.16));
+    border-radius: 999px;
+    background: var(--rinui-surface-2, rgba(255, 255, 255, 0.08));
+    color: var(--rinui-text-sub, #c0c0d0);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 0.2s var(--ease-smooth, ease),
+        border-color 0.2s var(--ease-smooth, ease),
+        color 0.2s var(--ease-smooth, ease),
+        transform 0.15s var(--ease-smooth, ease);
+}
+
+.lang-switch:hover {
+    border-color: var(--rinui-accent-line, rgba(128, 176, 224, 0.35));
+    background: var(--rinui-accent-soft, rgba(128, 176, 224, 0.12));
+    color: var(--rinui-accent, #80b0e0);
+}
+
+.lang-switch:active { transform: scale(0.97); }
+
+.lang-switch:focus-visible {
+    outline: 2px solid var(--rinui-accent, #80b0e0);
+    outline-offset: 2px;
+}
+
+.lang-switch[aria-pressed="true"] {
+    border-color: var(--rinui-accent-line, rgba(128, 176, 224, 0.4));
+    background: var(--rinui-accent-soft, rgba(128, 176, 224, 0.12));
+    color: var(--rinui-accent, #80b0e0);
+}
+
+.lang-switch-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lang-switch-label { min-width: 1.6em; text-align: center; }
+
+.lang-switch-floating {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 100;
+}
+
+/* Keep the theme control readable in English without breaking the mobile
+   version, where the text labels are hidden. */
+html[data-lang="en"] .theme-switch { width: 188px; }
+
+@media (max-width: 480px) {
+    .lang-switch { padding: 0 10px; }
+    html[data-lang="en"] .theme-switch { width: 84px; }
+}

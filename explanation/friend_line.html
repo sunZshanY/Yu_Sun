@@ -6,7 +6,9 @@
     <meta name="description" content="" />
     <meta name="keywords" content="" />
     <meta name="author" content="Omiaちゃん" />
-    <title></title>
+    <script src="../js/i18n.js"></script>
+    <title data-i18n="friends.pageTitle">友链添加详情 — Omiaちゃん的小博客</title>
+    <link rel="stylesheet" href="../css/i18n.css" />
 
     <!-- JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1000,9 +1002,9 @@
              ============================================================ -->
       <header class="site-header">
         <div class="header-left">
-          <a href="../home.html" class="header-home-link" title="返回主页">
+          <a href="../home.html" class="header-home-link" title="返回主页" data-i18n-title="friends.backHome">
             <span class="header-home-arrow">←</span>
-            <span class="header-home-label">返回主页</span>
+            <span class="header-home-label" data-i18n="friends.backHome">返回主页</span>
           </a>
         </div>
         <div class="header-center">
@@ -1010,7 +1012,14 @@
           ><span class="typing-cursor" id="typingCursor"></span>
         </div>
         <nav class="header-nav">
-          <a href="../home.html">主页</a>
+          <a href="../home.html" data-i18n="friends.home">主页</a>
+          <button type="button" class="lang-switch" data-lang-switch aria-label="Switch to English" title="Switch to English">
+            <svg class="lang-switch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+            </svg>
+            <span class="lang-switch-label" data-lang-label>EN</span>
+          </button>
         </nav>
       </header>
 
@@ -1020,7 +1029,7 @@
       <main class="site-main">
         <!-- 标题 & 日期 -->
         <div class="page-intro anim-fade-up">
-          <h1>友链添加详情</h1>
+          <h1 data-i18n="friends.pageHeading">友链添加详情</h1>
           <div class="date-badge">
             <span></span>
             <time datetime="2026-08-02">2026-08-02</time>
@@ -1030,43 +1039,43 @@
             class="text-sub"
             style="max-width: 520px; margin: 0 auto; line-height: 1.8"
           >
-            欢迎添加友链！在申请之前，请仔细阅读以下说明。
+            <span data-i18n="friends.intro">欢迎添加友链！在申请之前，请仔细阅读以下说明。</span>
           </p>
         </div>
 
         <!-- 友链要求 -->
         <div class="info-card anim-fade-up">
           <div class="info-card-head">
-            <h2 class="info-card-title">友链要求</h2>
+            <h2 class="info-card-title" data-i18n="friends.requirementsTitle">友链要求</h2>
           </div>
           <div class="info-card-body">
             <div class="info-req">
               <span class="info-req-icon ok">●</span>
-              <span
+              <span data-i18n-html="friends.req1"
                 >该友链网站应为<strong>个人博客、二次元类、科技类</strong>等相关内容。</span
               >
             </div>
             <div class="info-req">
               <span class="info-req-icon warn">●</span>
-              <span
+              <span data-i18n-html="friends.req2"
                 >网站内容<strong>不得含有政治敏感内容</strong>，如政治广告、政治评论等。</span
               >
             </div>
             <div class="info-req">
               <span class="info-req-icon ok">●</span>
-              <span
+              <span data-i18n-html="friends.req3"
                 >网站内容应<strong>健康、积极向上</strong>，避免涉及违法或不良信息。</span
               >
             </div>
             <div class="info-req">
               <span class="info-req-icon info">●</span>
-              <span
+              <span data-i18n-html="friends.req4"
                 >网站应有一定的<strong>访问量和活跃度</strong>，避免长期不更新。</span
               >
             </div>
             <div class="info-req">
               <span class="info-req-icon warn">●</span>
-              <span
+              <span data-i18n-html="friends.req5"
                 >友链<strong>可包含 NSFW 内容</strong>，但请在描述中注明。</span
               >
             </div>
@@ -1076,37 +1085,36 @@
         <!-- 添加方式 -->
         <div class="info-card anim-fade-up">
           <div class="info-card-head">
-            <h2 class="info-card-title">添加方式</h2>
+            <h2 class="info-card-title" data-i18n="friends.addTitle">添加方式</h2>
           </div>
           <div class="info-card-body">
             <div class="info-step">
               <span class="info-step-num">1</span>
-              <span class="info-step-text">
+              <span class="info-step-text" data-i18n-html="friends.step1">
                 发送邮件至 <code>15157706990shanyu@gmail.com</code>，主题为
                 <strong>"友链添加"</strong>。
               </span>
             </div>
             <div class="info-step">
               <span class="info-step-num">2</span>
-              <span class="info-step-text">
+              <span class="info-step-text" data-i18n-html="friends.step2">
                 邮件内容请包含您的<strong>友链网站 URL 和你的头像链接</strong>。
               </span>
             </div>
             <div class="info-step">
               <span class="info-step-num">3</span>
-              <span class="info-step-text">
+              <span class="info-step-text" data-i18n-html="friends.step3">
                 审核时间约为
-                <strong>2 ~ 3 天</strong>
-                >，审核通过后会第一时间联系你并将友链添加到列表中。
+                <strong>2 ~ 3 天</strong>，审核通过后会第一时间联系你并将友链添加到列表中。
               </span>
             </div>
-            <a class="email-link" href="mailto:15157706990shanyu@gmail.com">
+            <a class="email-link" href="mailto:15157706990shanyu@gmail.com" data-i18n="friends.send">
               发送友链申请
             </a>
           </div>
         </div>
         <div class="name">
-          <span class="name-label">我的网站: </span>
+          <span class="name-label" data-i18n="friends.mySite">我的网站: </span>
           <a
             href="https://omiasun.pages.dev"
             target="_blank"
@@ -1116,7 +1124,7 @@
           >
           <br />
 
-          <span class="name-label">头像链接: </span>
+          <span class="name-label" data-i18n="friends.avatarUrl">头像链接: </span>
           <a
             href="https://omiasun.pages.dev/images/misaka.jpg"
             target="_blank"
@@ -1167,7 +1175,7 @@
              Footer
              ============================================================ -->
       <footer class="site-footer">
-        <a href="../home.html">← 返回主页</a>
+        <a href="../home.html" data-i18n="friends.backHomeText">← 返回主页</a>
         <span class="footer-sep">|</span>
         <span>© sunZshanY.inc</span>
       </footer>

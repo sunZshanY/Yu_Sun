@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script src="js/theme.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
@@ -17,7 +18,7 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://omiasun.pages.dev" />
-    <title>Yu Sun 的博客</title>
+    <title data-i18n="page.homeTitle">Yu Sun 的博客</title>
     <link rel="icon" href="images/misaka.jpg" type="image/jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,6 +27,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/i18n.css" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/auth.css" />
   </head>
@@ -50,10 +52,10 @@
             height="34"
             loading="eager"
           />
-          <span class="topbar-title">Yu Sun 的博客</span>
+          <span class="topbar-title" data-i18n="topbar.title">Yu Sun 的博客</span>
         </div>
-        <nav class="topbar-right" aria-label="工具栏">
-          <span class="status-indicator" title="API连接状态" role="status">
+        <nav class="topbar-right" aria-label="工具栏" data-i18n-aria-label="topbar.toolbar">
+          <span class="status-indicator" title="API连接状态" data-i18n-title="topbar.apiStatus" role="status">
             <span class="status-dot" id="apiStatusDot"></span>
             <span class="status-label" id="apiStatusText">雫API检测中</span>
           </span>
@@ -62,6 +64,7 @@
             data-theme-switch
             role="group"
             aria-label="切换主题"
+            data-i18n-aria-label="theme.switch"
           >
             <button
               type="button"
@@ -70,6 +73,8 @@
               aria-pressed="true"
               aria-label="浅色主题"
               title="浅色主题"
+              data-i18n-aria-label="theme.light"
+              data-i18n-title="theme.light"
             >
               <svg
                 class="theme-switch-icon"
@@ -82,7 +87,7 @@
                   d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
                 ></path>
               </svg>
-              <span class="theme-switch-label">浅</span>
+              <span class="theme-switch-label" data-i18n="theme.lightShort">浅</span>
             </button>
             <button
               type="button"
@@ -91,6 +96,8 @@
               aria-pressed="false"
               aria-label="深色主题"
               title="深色主题"
+              data-i18n-aria-label="theme.dark"
+              data-i18n-title="theme.dark"
             >
               <svg
                 class="theme-switch-icon"
@@ -102,18 +109,36 @@
                   d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"
                 ></path>
               </svg>
-              <span class="theme-switch-label">深</span>
+              <span class="theme-switch-label" data-i18n="theme.darkShort">深</span>
             </button>
           </div>
+          <button
+            type="button"
+            class="lang-switch"
+            data-lang-switch
+            aria-label="Switch to English"
+            title="Switch to English"
+          >
+            <svg
+              class="lang-switch-icon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+            </svg>
+            <span class="lang-switch-label" data-lang-label>EN</span>
+          </button>
           <div class="auth-slot" data-auth-slot></div>
         </nav>
       </header>
 
       <!-- ====== 横幅 Hero（主站首屏） ====== -->
-      <section class="rinui-hero" aria-label="站点介绍">
+      <section class="rinui-hero" aria-label="站点介绍" data-i18n-aria-label="hero.label">
         <div class="hero-text">
-          <h1 class="hero-title" id="heroTitle">Welcome to my website</h1>
-          <p class="hero-subtitle">欢迎光临我的网页</p>
+          <h1 class="hero-title" id="heroTitle" data-i18n="splash.welcome">欢迎来到我的网页</h1>
+          <p class="hero-subtitle" data-i18n="hero.subtitle">我是Yu Sun</p>
         </div>
       </section>
 
@@ -122,50 +147,84 @@
           "use strict";
           var el = document.getElementById("heroTitle");
           if (!el) return;
-          var full = el.textContent.trim();
-          if (!full) return;
-          // 减少动态效果偏好：直接完整显示，不打字
-          if (
-            window.matchMedia &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          )
-            return;
-          el.classList.add("typing");
-          el.textContent = "";
-          var i = 0;
-          (function type() {
-            if (i < full.length) {
-              el.textContent = full.slice(0, i + 1);
-              i++;
-              setTimeout(type, 85 + Math.random() * 45);
-            } else {
-              el.classList.remove("typing");
-              el.classList.add("typed");
+          // 记录中文原文，英文时通过 OmiI18n 取对应翻译
+          var zhText = el.textContent.trim();
+          var timer = null;
+
+          function fullText() {
+            if (window.OmiI18n && window.OmiI18n.isEnglish()) {
+              return window.OmiI18n.t("splash.welcome", zhText);
             }
-          })();
+            return zhText;
+          }
+
+          function type() {
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+            }
+            var full = fullText();
+            if (!full) return;
+            el.classList.remove("typing", "typed");
+            // 减少动态效果偏好：直接完整显示，不打字
+            if (
+              window.matchMedia &&
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+              el.textContent = full;
+              return;
+            }
+            el.classList.add("typing");
+            el.textContent = "";
+            var i = 0;
+            (function step() {
+              if (i < full.length) {
+                el.textContent = full.slice(0, i + 1);
+                i++;
+                timer = setTimeout(step, 85 + Math.random() * 45);
+              } else {
+                timer = null;
+                el.classList.remove("typing");
+                el.classList.add("typed");
+              }
+            })();
+          }
+
+          function start() {
+            type();
+            document.addEventListener("omi:languagechange", type);
+          }
+
+          // 等 i18n 在 DOMContentLoaded 应用完语言后再开始打字
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", start, { once: true });
+          } else {
+            start();
+          }
         })();
       </script>
 
       <!-- 主体 -->
       <div class="rinui-main">
         <!-- 侧边栏（MD3 导航） -->
-        <nav class="rinui-sidebar" aria-label="主导航">
-          <span class="sidebar-label">导航栏</span>
+        <nav class="rinui-sidebar" aria-label="主导航" data-i18n-aria-label="sidebar.label">
+          <span class="sidebar-label" data-i18n="sidebar.label">导航栏</span>
           <button
             type="button"
             class="sidebar-btn active"
             data-panel="blog"
             aria-current="page"
+            data-i18n="sidebar.blog"
           >
             博客喵
           </button>
-          <button type="button" class="sidebar-btn" data-panel="projects">
+          <button type="button" class="sidebar-btn" data-panel="projects" data-i18n="sidebar.projects">
             项目喵
           </button>
-          <button type="button" class="sidebar-btn" data-panel="friends-link">
+          <button type="button" class="sidebar-btn" data-panel="friends-link" data-i18n="sidebar.friends">
             友链瞄
           </button>
-          <button type="button" class="sidebar-btn" data-panel="about">
+          <button type="button" class="sidebar-btn" data-panel="about" data-i18n="sidebar.about">
             本喵简介
           </button>
           <span class="sidebar-spacer"></span>
@@ -182,7 +241,7 @@
           >
             <div class="panel-header">
               <h2 class="panel-title" id="blogHeading">
-                <span class="panel-accent" aria-hidden="true"></span>简单写点
+                <span class="panel-accent" aria-hidden="true"></span><span data-i18n="blog.heading">简单写点</span>
               </h2>
             </div>
             <div class="search-bar">
@@ -193,6 +252,8 @@
                 placeholder="搜索栏"
                 autocomplete="off"
                 aria-label="搜索博客"
+                data-i18n-placeholder="blog.searchPlaceholder"
+                data-i18n-aria-label="blog.searchAria"
               />
             </div>
             <div
@@ -200,17 +261,19 @@
               class="filter-bar"
               role="group"
               aria-label="按标签筛选"
+              data-i18n-aria-label="blog.filterAria"
             ></div>
             <div
               id="blogList"
               class="blog-list"
               role="list"
               aria-label="博客文章列表"
+              data-i18n-aria-label="blog.listAria"
             ></div>
             <div id="blogEmpty" class="empty-state hidden">
               <span class="empty-icon" aria-hidden="true"></span>
-              <p class="empty-title">无</p>
-              <p class="empty-subtitle">站长正在加急编写博客文章中awa.....</p>
+              <p class="empty-title" data-i18n="blog.emptyTitle">无</p>
+              <p class="empty-subtitle" data-i18n="blog.emptySubtitle">站长正在加急编写博客文章中awa.....</p>
             </div>
           </section>
 
@@ -225,7 +288,7 @@
               id="projectsHeading"
               style="text-align: center"
             >
-              <span class="panel-accent" aria-hidden="true"></span>项目喵
+              <span class="panel-accent" aria-hidden="true"></span><span data-i18n="projects.heading">项目喵</span>
             </h2>
 
             <div class="project-card">
@@ -236,16 +299,17 @@
                   class="rinui-btn success"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-i18n="projects.viewDetails"
                   >查看详情</a
                 >
               </div>
-              <p class="project-desc">
+              <p class="project-desc" data-i18n="projects.todo.desc">
                 使用C语言进行编写，功能简洁实用，后期将会继续完善
               </p>
               <div class="project-tags">
-                <span class="rinui-tag">C</span
-                ><span class="rinui-tag">命令行工具</span
-                ><span class="rinui-tag">待办事项</span>
+                <span class="rinui-tag" data-i18n="projects.todo.tag1">C</span
+                ><span class="rinui-tag" data-i18n="projects.todo.tag2">命令行工具</span
+                ><span class="rinui-tag" data-i18n="projects.todo.tag3">待办事项</span>
               </div>
             </div>
 
@@ -257,15 +321,16 @@
                   class="rinui-btn success"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-i18n="projects.viewDetails"
                   >查看详情</a
                 >
               </div>
-              <p class="project-desc">一款电量不足时可自动寻找充电包的项目</p>
+              <p class="project-desc" data-i18n="projects.charge.desc">一款电量不足时可自动寻找充电包的项目</p>
 
               <div class="project-tags">
-                <span class="rinui-tag">C</span
-                ><span class="rinui-tag">C++</span
-                ><span class="rinui-tag">Python</span>
+                <span class="rinui-tag" data-i18n="projects.charge.tag1">C</span
+                ><span class="rinui-tag" data-i18n="projects.charge.tag2">C++</span
+                ><span class="rinui-tag" data-i18n="projects.charge.tag3">Python</span>
               </div>
             </div>
             <div class="project-card">
@@ -276,16 +341,17 @@
                   class="rinui-btn success"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-i18n="projects.viewDetails"
                   >查看详情</a
                 >
               </div>
-              <p class="project-desc">
+              <p class="project-desc" data-i18n="projects.nanox.desc">
                 一款由C++开发的编译器，融合了nano+vim的功能，支持C++、C语言的编译、调试、运行等功能，对nano和vim用户十分友好
               </p>
               <div class="project-tags">
-                <span class="rinui-tag">C++</span
-                ><span class="rinui-tag">编译器</span
-                ><span class="rinui-tag">编程工具</span>
+                <span class="rinui-tag" data-i18n="projects.nanox.tag1">C++</span
+                ><span class="rinui-tag" data-i18n="projects.nanox.tag2">编译器</span
+                ><span class="rinui-tag" data-i18n="projects.nanox.tag3">编程工具</span>
               </div>
             </div>
 
@@ -297,17 +363,18 @@
                   class="rinui-btn success"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-i18n="projects.viewDetails"
                   >查看详情</a
                 >
               </div>
-              <p class="project-desc">
+              <p class="project-desc" data-i18n="projects.news.desc">
                 在桌面展示国内与国际新闻的 Class Widgets 2
                 新闻阅览插件，使用Python+QML搭建   <!--现版本为2026-10-03，,需注意-->
               </p>
               <div class="project-tags">
-                <span class="rinui-tag">Python</span
-                ><span class="rinui-tag">QML</span
-                ><span class="rinui-tag">桌面插件</span>
+                <span class="rinui-tag" data-i18n="projects.news.tag1">Python</span
+                ><span class="rinui-tag" data-i18n="projects.news.tag2">QML</span
+                ><span class="rinui-tag" data-i18n="projects.news.tag3">桌面插件</span>
               </div>
             </div>
 
@@ -319,18 +386,19 @@
                   class="rinui-btn success"
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-i18n="projects.viewDetails"
                   >查看详情</a
                 >
               </div>
-              <p class="project-desc">
+              <p class="project-desc" data-i18n="projects.web.desc">
                 使用前端和TypeScript写出来的 TODO图形化
                 工具，能够做到加能删能分类，现版本已添加AI功能。  <!--现版本为2026-08-30版本，需注意-->
               </p>
               <div class="project-tags">
-                <span class="rinui-tag">HTML</span
-                ><span class="rinui-tag">CSS</span
-                ><span class="rinui-tag">JavaScript</span
-                ><span class="rinui-tag">Python</span>
+                <span class="rinui-tag" data-i18n="projects.web.tag1">HTML</span
+                ><span class="rinui-tag" data-i18n="projects.web.tag2">CSS</span
+                ><span class="rinui-tag" data-i18n="projects.web.tag3">JavaScript</span
+                ><span class="rinui-tag" data-i18n="projects.web.tag4">Python</span>
               </div>
             </div>
           </section>
@@ -346,7 +414,7 @@
               id="friendsLinkHeading"
               style="text-align: center"
             >
-              <span class="panel-accent" aria-hidden="true"></span>友链瞄
+              <span class="panel-accent" aria-hidden="true"></span><span data-i18n="friends.heading">友链瞄</span>
             </h2>
             <a
               href="explanation/friend_line.html"
@@ -355,8 +423,8 @@
               rel="noopener noreferrer"
             >
               <span class="friend-guide-text">
-                <span class="friend-guide-title">友链添加说明</span>
-                <span class="friend-guide-subtitle"
+                <span class="friend-guide-title" data-i18n="friends.guideTitle">友链添加说明</span>
+                <span class="friend-guide-subtitle" data-i18n="friends.guideSubtitle"
                   >了解如何申请添加友链 →</span
                 >
               </span>
@@ -369,6 +437,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 title="次元裂缝 — 新番杂谈与追番笔记"
+                data-i18n-title="friends.cardTitle"
               >
                 <img
                   src="https://blog.tomchicken.icu/assets/images/HOSHINO_pfp.webp"
@@ -382,7 +451,7 @@
                   <span class="friend-name">Tom_Chicken</span>
                   <span class="friend-desc">時よ止まれ、お前は美しい</span>
                 </div>
-                <span class="friend-tag">博客</span>
+                <span class="friend-tag" data-i18n="friends.blogTag">博客</span>
               </a>
             </div>
           </section>
@@ -398,7 +467,7 @@
               id="aboutHeading"
               style="text-align: center"
             >
-              <span class="panel-accent" aria-hidden="true"></span>本瞄简介
+              <span class="panel-accent" aria-hidden="true"></span><span data-i18n="about.heading">本瞄简介</span>
             </h2>
             <div class="about-content">
               <img
@@ -411,33 +480,34 @@
               />
 
               <!-- ========== 个人介绍 ========== -->
-              <p class="about-intro">
+              <p class="about-intro" data-i18n-html="about.intro">
                 Hello,我是<strong>Yu Sun</strong
                 >，一个写代码的中职生，也是一名二次元爱好者（还是个死宅）。 <!--科技型死宅-->
               </p>
               <div class="intro-tags">
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>写代码</span
+                  ><span class="intro-tag-icon"></span><span data-i18n="about.tag.code">写代码</span></span
                 >
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>舞萌DX</span
+                  ><span class="intro-tag-icon"></span><span data-i18n="about.tag.maimai">舞萌DX</span></span
                 >
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>乐队番</span
+                  ><span class="intro-tag-icon"></span><span data-i18n="about.tag.band">乐队番</span></span
                 >
                 <span class="intro-tag"
-                  ><span class="intro-tag-icon"></span>饮魔爪</span
+                  ><span class="intro-tag-icon"></span><span data-i18n="about.tag.drink">饮魔爪</span></span
                 >
                 <span class="intro-tag"
                       ><span class="intro-tag-icon">
                   </span>
-                  三角洲行动
+                  <span data-i18n="about.tag.delta">三角洲行动</span>
                 </span>
               </div>
               <button
                 type="button"
                 class="intro-more-btn"
                 onclick="openModal('introModal')"
+                data-i18n="about.more"
               >
                 点击此处了解我
               </button>
@@ -466,7 +536,7 @@
 
               <!-- ========== 技术栈（原独立面板，已并入本喵简介） ========== -->
               <div class="stack-section about-stack">
-                <h3 class="stack-section-title">技术栈喵</h3>
+                <h3 class="stack-section-title" data-i18n="about.stackTitle">技术栈喵</h3>
                 <div class="stack-icons-grid">
                   <img
                     src="images/skill-icons/python.svg"
@@ -549,15 +619,15 @@
                     loading="lazy"
                   />
                 </div>
-                <p class="stack-note">
+                <p class="stack-note" data-i18n="about.stackNote">
                   这些都是我目前使用的技术栈喵 <!--后续会有补充，但是前提是我必须要掌握这门语言-->
                 </p>
               </div>
 
               <!-- ========== 许可协议 ========== -->
               <div class="license-block">
-                <p class="license-title">许可协议(LICENSE)</p>
-                <p class="license-text">
+                <p class="license-title" data-i18n="about.licenseTitle">许可协议(LICENSE)</p>
+                <p class="license-text" data-i18n-html="about.licenseText">
                   本站所有原创内容采用
                   <a
                     href="https://github.com/sunZshanY/sunZshanY.github.io/blob/main/LICENSE"
@@ -567,7 +637,7 @@
                   >
                   （CC BY-NC-SA 4.0）进行许可。
                 </p>
-                <p class="license-summary">
+                <p class="license-summary" data-i18n-html="about.licenseSummary">
                   这意味着你可以自由地分享、改编本站内容，但必须：<br />
                   ① 给出适当的署名（标注原作者 Yu Sun）<br />
                   ② 不得用于商业目的<br />
@@ -585,12 +655,13 @@
           class="statusbar-item"
           id="wallpaperInfo"
           title="点击查看原图"
+          data-i18n-title="wallpaper.view"
           onclick="openCurrentWallpaper()"
           style="cursor: pointer; transition: color 0.2s ease"
           >正在加载中...</span
         >
         <span class="statusbar-item statusbar-center">
-          浏览人数：<span id="visitorCount">0</span>
+          <span data-i18n="footer.visitors">浏览人数：</span><span id="visitorCount">0</span>
         </span>
         <span class="statusbar-item">
           <span>Made by sunZshanY</span>
@@ -600,6 +671,7 @@
             target="_blank"
             rel="noopener noreferrer"
             style="text-decoration: none; color: inherit"
+            data-i18n="footer.icpMoe"
             >萌ICP备20266671号</a
           >
           <span class="statusbar-separator" aria-hidden="true">|</span>
@@ -608,6 +680,7 @@
             target="_blank"
             rel="noopener noreferrer"
             style="text-decoration: none; color: inherit"
+            data-i18n="footer.icpFake"
             >假ICP备1202648号</a
           >
           <span class="statusbar-separator" aria-hidden="true"> | </span>
@@ -622,6 +695,7 @@
       role="dialog"
       aria-modal="true"
       aria-label="博客详情"
+      data-i18n-aria-label="detail.title"
     >
       <div class="modal-content modal-detail">
         <div class="modal-header detail-header">
@@ -631,6 +705,7 @@
             class="modal-close"
             onclick="closeModal('blogDetailModal')"
             aria-label="关闭"
+            data-i18n-aria-label="detail.close"
           >
             &times;
           </button>
@@ -645,12 +720,13 @@
           <div id="detailTags" class="detail-tags"></div>
         </div>
         <div class="modal-footer detail-footer">
-          <button type="button" class="rinui-btn flat" id="detailShareBtn">
+          <button type="button" class="rinui-btn flat" id="detailShareBtn" data-i18n="detail.copy">
             复制链接</button
           ><button
             type="button"
             class="rinui-btn flat"
             onclick="closeModal('blogDetailModal')"
+            data-i18n="detail.close"
           >
             关闭
           </button>
@@ -665,15 +741,17 @@
       role="dialog"
       aria-modal="true"
       aria-label="个人介绍"
+      data-i18n-aria-label="intro.title"
     >
       <div class="modal-content modal-intro">
         <div class="modal-header intro-header">
-          <h3>本瞄简介</h3>
+          <h3 data-i18n="intro.title">本瞄简介</h3>
           <button
             type="button"
             class="modal-close"
             onclick="closeModal('introModal')"
             aria-label="关闭"
+            data-i18n-aria-label="common.close"
           >
             &times;
           </button>
@@ -682,55 +760,54 @@
           <!-- 基本信息 -->
           <div class="intro-card">
             <div class="intro-card-head">
-              <span class="intro-card-title">基本信息</span>
+              <span class="intro-card-title" data-i18n="intro.basic">基本信息</span>
             </div>
             <div class="intro-card-content">
-              <p><strong>姓名：</strong>Yu Sun</p>
-              <p><strong>性别：</strong>男</p>
-              <p><strong>身份：</strong>普通中职生 / 编程爱好者 / 乌蒙吃</p>
-              <p><strong>属性：</strong>滚木</p>    <!--新更新：滚木-->
-              <p><strong>状态：</strong>滚木</p>
-              <p><strong>梦想：</strong>技术求提升，图灵上我身</p>
+              <p data-i18n-html="intro.name"><strong>姓名：</strong>Yu Sun</p>   <!--你们也可以叫我Omia Yu-->
+              <p data-i18n-html="intro.gender"><strong>性别：</strong>男</p>
+              <p data-i18n-html="intro.identity"><strong>身份：</strong>普通中职生 / 编程爱好者 / 乌蒙吃</p>
+              <p data-i18n-html="intro.attribute"><strong>属性：</strong>纯正骚货&图灵</p>    <!--新更新：滚木-->
+              <p data-i18n-html="intro.status"><strong>状态：</strong>滚木</p>
+              <p data-i18n-html="intro.dream"><strong>梦想：</strong>技术求提升，图灵上我身</p>
             </div>
           </div>
 
           <!-- 兴趣爱好 -->
           <div class="intro-card">
             <div class="intro-card-head">
-              <span class="intro-card-title">兴趣爱好</span>
+              <span class="intro-card-title" data-i18n="intro.interests">兴趣爱好</span>
             </div>
             <div class="intro-card-content">
-              <p><strong>写代码</strong> —— I love coding BTW</p>
-              <p><strong>假小子和男娘</strong> —— 都喜欢</p>
-              <p><strong>三角洲行动</strong>  —— 我只打全面战场</p>
-              <p><strong>舞萌DX</strong> —— 周末出勤来</p>
-              <p><strong>乐队番</strong> —— 看孤独摇滚、邦多利、哭泣少女乐队.....</p>     
-              <p><strong>魔爪</strong> —— 喜欢喝黑魔爪，粉魔爪拉完了</p>  <!--对的对的-->
+              <p data-i18n-html="intro.code"><strong>写代码</strong> —— I love coding BTW</p>
+              <p data-i18n-html="intro.tomboy"><strong>假小子和男娘</strong> —— 都喜欢</p>
+              <p data-i18n-html="intro.delta"><strong>三角洲行动</strong>  —— 我只打全面战场</p>
+              <p data-i18n-html="intro.maimai"><strong>舞萌DX</strong> —— 周末出勤来</p>
+              <p data-i18n-html="intro.band"><strong>乐队番</strong> —— 看孤独摇滚、邦多利、哭泣少女乐队.....</p>
+              <p data-i18n-html="intro.monster"><strong>魔爪</strong> —— 喜欢喝黑魔爪，粉魔爪拉完了</p>  <!--对的对的-->
             </div>
           </div>
 
           <!-- 游戏 -->
           <div class="intro-card">
             <div class="intro-card-head">
-              <span class="intro-card-title">游戏</span>
+              <span class="intro-card-title" data-i18n="intro.games">游戏</span>
             </div>
             <div class="intro-card-content">
-              <p><strong>蔚蓝档案</strong>&ensp; —— 一名白子厨</p>
-              </p>
-              <p>舞萌DX <del>rating: 13414</del> awmc</p>
-              <p><strong>三角洲行动</strong>&ensp; 只打全面战场</p>
+              <p data-i18n-html="intro.bluearchive"><strong>蔚蓝档案</strong>&ensp; —— 一名白子厨</p>
+              <p data-i18n-html="intro.maimaiRating">舞萌DX <del>rating: 13417</del> awmc</p>    <!--最新更新：2026-12-18-->
+              <p data-i18n-html="intro.deltaGame"><strong>三角洲行动</strong>&ensp; 只打全面战场</p>
             </div>
           </div>
 
           <!-- 趣味标签 -->
           <div class="intro-card">
             <div class="intro-card-head">
-              <span class="intro-card-title">神秘标签</span>
+              <span class="intro-card-title" data-i18n="intro.tags">神秘标签</span>
             </div>
             <div class="intro-card-content">
               <div class="intro-fun-tags">
-                <span> 现主要使用系统为debian 13</span>
-                <span> 已开始学习算法中</span>
+                <span data-i18n="intro.sys"> 现主要使用系统为debian 13</span>
+                <span data-i18n="intro.algo"> 已开始学习算法中</span>
               </div>
             </div>
           </div>
@@ -738,7 +815,7 @@
           <!-- 联系我 -->
           <div class="intro-card">
             <div class="intro-card-head">
-              <span class="intro-card-title">联系我</span>
+              <span class="intro-card-title" data-i18n="intro.contact">联系我</span>
             </div>
             <div class="intro-card-content">
               <div class="intro-contact-list">
@@ -775,7 +852,7 @@
           </div>
         </div>
         <div class="modal-footer intro-footer">
-          <span class="intro-footer-note">—— 请多多关照口苗！</span>    <!--新增：请输入文本-->
+          <span class="intro-footer-note" data-i18n="intro.footer">—— 请多多关照口苗！</span>    <!--新增：请输入文本-->
         </div>
       </div>
     </div>
@@ -792,8 +869,10 @@
       id="musicFab"
       class="music-fab"
       aria-label="打开音乐播放器"
+      data-i18n-aria-label="music.open"
       aria-expanded="false"
       title="音乐播放器"
+      data-i18n-title="music.player"
     >
       <svg
         viewBox="0 0 24 24"
@@ -811,7 +890,7 @@
         <circle cx="18" cy="16" r="3"></circle>
       </svg>
     </button>
-    <aside id="musicPanel" class="music-panel" aria-label="音乐播放器面板">
+    <aside id="musicPanel" class="music-panel" aria-label="音乐播放器面板" data-i18n-aria-label="music.player">
       <div class="music-cover" id="musicCover" aria-hidden="true">
         <svg
           viewBox="0 0 24 24"
@@ -847,6 +926,7 @@
         id="musicProgress"
         role="slider"
         aria-label="播放进度"
+        data-i18n-aria-label="music.progress"
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow="0"
@@ -864,6 +944,7 @@
           id="musicPrev"
           class="music-btn"
           aria-label="上一首"
+          data-i18n-aria-label="music.prev"
         >
           <svg
             viewBox="0 0 24 24"
@@ -880,6 +961,7 @@
           id="musicPlay"
           class="music-btn music-btn-main"
           aria-label="播放"
+          data-i18n-aria-label="music.play"
         >
           <svg
             id="musicPlayIcon"
@@ -897,6 +979,7 @@
           id="musicNext"
           class="music-btn"
           aria-label="下一首"
+          data-i18n-aria-label="music.next"
         >
           <svg
             viewBox="0 0 24 24"
@@ -909,7 +992,7 @@
           </svg>
         </button>
       </div>
-      <ul class="music-list" id="musicList" aria-label="播放列表"></ul>
+      <ul class="music-list" id="musicList" aria-label="播放列表" data-i18n-aria-label="music.playlist"></ul>
     </aside>
 
     <!-- ====== 管理入口：?admin 触发 ====== -->
@@ -945,12 +1028,13 @@
             margin-bottom: 22px;
           "
         >
-          管理认证
+          <span data-i18n="admin.title">管理认证</span>
         </h3>
         <input
           type="text"
           id="admUser"
           placeholder="用户名"
+          data-i18n-placeholder="admin.username"
           autocomplete="off"
           style="
             display: block;
@@ -970,6 +1054,7 @@
           type="password"
           id="admPass"
           placeholder="密码"
+          data-i18n-placeholder="admin.password"
           style="
             display: block;
             width: 100%;
@@ -1008,7 +1093,7 @@
             font-family: &quot;Microsoft YaHei&quot;, sans-serif;
           "
         >
-          登 录
+          <span data-i18n="admin.login">登 录</span>
         </button>
       </div>
     </div>

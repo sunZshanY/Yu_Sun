@@ -2,10 +2,11 @@
 <html lang="zh-CN" dir="ltr">
   <head>
     <meta charset="UTF-8" />
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Omiaちゃん的小博客 -- Hello World" />
     <meta name="author" content="Omiaちゃん" />
-    <title>Yu Sun 的小博客</title>
+    <title data-i18n="page.homeTitle">Yu Sun 的小博客</title>
     <link rel="icon" href="images/misaka.jpg" type="image/jpeg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,9 +15,18 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/splash.css" />
+    <link rel="stylesheet" href="css/i18n.css" />
   </head>
 
   <body>
+    <button type="button" class="lang-switch lang-switch-floating" data-lang-switch aria-label="Switch to English" title="Switch to English">
+      <svg class="lang-switch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+      </svg>
+      <span class="lang-switch-label" data-lang-label>EN</span>
+    </button>
+
     <!-- 壁纸轮播层 -->
     <div class="wall" aria-hidden="true">
       <div
@@ -35,6 +45,14 @@
         class="slide"
         style="background-image: url(&quot;images/庄方宜.jpg&quot;)"
       ></div>
+      <div
+        class="slide"
+        style="background-image: url(&quot;images/初音未来.png&quot;)"
+      ></div>
+      <div
+        class="slide"
+        style="background-image: url(&quot;images/149550853_p0.png&quot;)"
+      ></div>
       <div class="scrim"></div>
     </div>
 
@@ -48,13 +66,14 @@
 
     <!-- 底部 -->
     <div class="foot">
-      <span class="hint">点击屏幕进入</span>
-      <p class="welcome">欢迎来到我的网页</p>
+      <span class="hint" data-i18n="splash.hint">点击屏幕进入</span>
+      <p class="welcome" data-i18n="splash.welcome">欢迎来到我的博客网站</p>
       <p class="icp">
         <a
           href="https://icp.gov.moe/?keyword=20266671"
           target="_blank"
           rel="noopener noreferrer"
+          data-i18n="footer.icpMoe"
           >萌ICP备20266671号</a
         >
         <span class="icp-sep" aria-hidden="true">|</span>
@@ -62,6 +81,7 @@
           href="https://fakeicp.top/query.lua?number=1202648"
           target="_blank"
           rel="noopener noreferrer"
+          data-i18n="footer.icpFake"
           >假ICP备1202648号</a
         >
       </p>
@@ -79,6 +99,7 @@
         }
         document.addEventListener("click", enter);
         document.addEventListener("keydown", function (e) {
+          if (e.target && e.target.closest && e.target.closest("[data-lang-switch]")) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             enter();

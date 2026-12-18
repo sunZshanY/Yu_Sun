@@ -19,7 +19,10 @@
 | `css/comments.css`                              | 文章评论区样式（登录卡片、发表框、评论树、移动端适配）          |
 | `css/auth.css`                                  | 右上角胶囊登录按钮、登录/注册弹窗样式                           |
 | `js/theme.js`                                   | 首屏主题恢复、按钮状态、键盘操作与跨标签页同步                  |
-| `js/services/posts.js`                          | 统一文章加载、超时、缓存和并发请求合并                          |
+| `js/i18n.js`                                    | 中英文切换、文案字典、语言状态持久化与动态模块重渲染            |
+| `css/i18n.css`                                  | 右上角语言切换按钮样式（开屏、主站、阅读页、404、友链页共用）   |
+| `js/services/posts.js`                          | 统一文章加载、超时、缓存、并发请求合并与英文文章合并            |
+| `data/posts-en.json`                            | 现有文章的英文标题、正文与标签（按文章 id 对应）                |
 | `js/alert.js` / `js/read.js`                    | 主站交互（背景壁纸、博客渲染、标签筛选、弹窗）／文章渲染        |
 | `js/music.js`                                   | 右侧悬浮音乐播放器（原创，无依赖，读取 `data/music.json`）      |
 | `js/auth.js`                                    | 全站登录状态、右上角按钮、登录/注册弹窗、GitHub 与密码登录      |
@@ -31,6 +34,12 @@
 | `db/schema.mysql.sql`                           | 以后迁移到 Debian + MySQL/MariaDB 用的表结构                    |
 
 设计令牌全部集中在 `css/theme.css` 的 `--rinui-*` 变量，主色相由 `--hue`（默认 268 靛蓝）一键控制，浅色／深色通过 `html[data-theme]` 切换。新增页面时，在 `<head>` 中同步加载 `js/theme.js`，并依次引入 `css/theme.css` 和页面样式。
+
+## 中英文切换
+
+右上角地球图标按钮默认显示「EN」，点击后整站切换为英文，按钮变为「中文」，再次点击恢复中文。选择保存在 `localStorage` 的 `omiblog_lang` 键中，刷新、跳转文章页或重新打开站点都会保持。开屏页、主站、阅读页、404 与友链说明页共用同一个按钮和状态。
+
+静态文案通过 `data-i18n`（文本）、`data-i18n-html`（含标记的文案）、`data-i18n-placeholder` / `data-i18n-title` / `data-i18n-aria-label`（属性）标记，英文词典集中在 `js/i18n.js`。动态模块通过 `OmiI18n.t(key, fallback)` 取词，并监听 `omi:languagechange` 事件重新渲染。现有文章的英文版本放在 `data/posts-en.json`；API 中新增但尚未翻译的文章会自动回退到中文原文。
 
 ## 博客搜索与标签筛选
 

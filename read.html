@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="js/theme.js"></script>
+    <script src="js/i18n.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Omiaちゃん的小博客 — 文章阅读">
     <meta name="author" content="Omiaちゃん">
@@ -10,12 +11,13 @@
     <meta property="og:description" id="ogDesc" content="分享编程学习与日常生活的个人站点">
     <meta property="og:type" content="article">
     <meta property="og:url" id="ogUrl" content="https://sunz.github.io/">
-    <title id="pageTitle">阅读文章 — Omiaちゃん的小博客</title>
+    <title id="pageTitle" data-i18n="page.readTitle">阅读文章 — Omiaちゃん的小博客</title>
     <link rel="icon" href="images/misaka.jpg" type="image/jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/i18n.css">
     <link rel="stylesheet" href="css/read.css">
     <link rel="stylesheet" href="css/comments.css">
     <link rel="stylesheet" href="css/auth.css">
@@ -28,26 +30,33 @@
     <header class="read-topbar">
         <div class="read-top-left">
             <a href="home.html" class="read-back">
-                <span class="read-back-arrow">←</span> 返回首页
+                <span class="read-back-arrow">←</span> <span data-i18n="read.backHome">返回首页</span>
             </a>
             <span class="read-top-title" id="topTitle">Omiaちゃん的小博客</span>
         </div>
         <div class="read-top-actions">
-          <div class="theme-switch" data-theme-switch role="group" aria-label="切换主题">
-            <button type="button" class="theme-switch-option" data-theme-value="light" aria-pressed="true" aria-label="浅色主题" title="浅色主题">
+          <div class="theme-switch" data-theme-switch role="group" aria-label="切换主题" data-i18n-aria-label="theme.switch">
+            <button type="button" class="theme-switch-option" data-theme-value="light" aria-pressed="true" aria-label="浅色主题" title="浅色主题" data-i18n-aria-label="theme.light" data-i18n-title="theme.light">
               <svg class="theme-switch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <circle cx="12" cy="12" r="4"></circle>
                 <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
               </svg>
-              <span class="theme-switch-label">浅色</span>
+              <span class="theme-switch-label" data-i18n="theme.lightShort">浅色</span>
             </button>
-            <button type="button" class="theme-switch-option" data-theme-value="dark" aria-pressed="false" aria-label="深色主题" title="深色主题">
+            <button type="button" class="theme-switch-option" data-theme-value="dark" aria-pressed="false" aria-label="深色主题" title="深色主题" data-i18n-aria-label="theme.dark" data-i18n-title="theme.dark">
               <svg class="theme-switch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"></path>
               </svg>
-              <span class="theme-switch-label">深色</span>
+              <span class="theme-switch-label" data-i18n="theme.darkShort">深色</span>
             </button>
           </div>
+          <button type="button" class="lang-switch" data-lang-switch aria-label="Switch to English" title="Switch to English">
+            <svg class="lang-switch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+            </svg>
+            <span class="lang-switch-label" data-lang-label>EN</span>
+          </button>
           <div class="auth-slot" data-auth-slot></div>
         </div>
     </header>
@@ -61,7 +70,7 @@
     <section class="read-comments" id="comments" aria-labelledby="commentsHeading" hidden>
         <div class="comments-head">
             <h2 class="comments-heading" id="commentsHeading">
-                评论
+                <span data-i18n="comments.heading">评论</span>
                 <span class="comments-count" id="commentsCount">0</span>
             </h2>
             <div class="comments-account" id="commentsAccount"></div>
@@ -75,8 +84,8 @@
                 <span class="comment-compose-name" id="composeName"></span>
             </div>
             <div class="comment-reply-hint" id="commentReplyHint" hidden>
-                回复 <strong id="commentReplyName"></strong>
-                <button type="button" class="comment-text-btn" id="commentReplyCancel">取消</button>
+                <span data-i18n="comments.reply">回复</span> <strong id="commentReplyName"></strong>
+                <button type="button" class="comment-text-btn" id="commentReplyCancel" data-i18n="comments.cancel">取消</button>
             </div>
             <textarea
                 class="comment-input"
@@ -85,11 +94,13 @@
                 rows="4"
                 placeholder="友善发言，写下你的想法…"
                 aria-label="评论内容"
+                data-i18n-placeholder="comments.placeholder"
+                data-i18n-aria-label="comments.ariaInput"
                 required
             ></textarea>
             <div class="comment-compose-foot">
                 <span class="comment-char-count" id="commentCharCount">0 / 2000</span>
-                <button type="submit" class="comment-submit" id="commentSubmit">发表评论</button>
+                <button type="submit" class="comment-submit" id="commentSubmit" data-i18n="comments.submit">发表评论</button>
             </div>
             <p class="comment-error" id="commentError" role="alert" hidden></p>
         </form>
@@ -97,8 +108,8 @@
         <p class="comments-status" id="commentsStatus" role="status">正在加载评论…</p>
         <div class="comments-list" id="commentsList"></div>
         <div class="comments-empty" id="commentsEmpty" hidden>
-            <p class="comments-empty-title">还没有评论</p>
-            <p class="comments-empty-subtitle">登录后，来留下第一条想法吧。</p>
+            <p class="comments-empty-title" data-i18n="comments.emptyTitle">还没有评论</p>
+            <p class="comments-empty-subtitle" data-i18n="comments.emptySubtitle">登录后，来留下第一条想法吧。</p>
         </div>
     </section>
 

@@ -340,14 +340,40 @@ class FrontendTests(unittest.TestCase):
                 route.abort()
 
 
+    def test_language_button_translates_site_and_persists(self):
+        self.goto("home.html")
+        toggle = self.page.locator("[data-lang-switch]")
+        expect(toggle).to_be_visible()
+        expect(toggle).to_have_text("EN")
+
+        toggle.click()
+        expect(self.page.locator("html")).to_have_attribute("lang", "en")
+        expect(self.page.locator('[data-panel="blog"]')).to_have_text("Blog")
+        expect(self.page.locator("#blogHeading")).to_contain_text("A few notes")
+        expect(self.page.locator(".blog-card-title").nth(1)).to_have_text(
+            "The Earth chart is pretty satisfying")
+        expect(self.page.locator(".hero-title")).to_have_text("Welcome to my website")
+        expect(self.page.locator(".hero-subtitle")).to_have_text("My name is Yu Sun")
+        expect(toggle).to_have_text("中文")
+
+        self.page.reload()
+        expect(self.page.locator('[data-panel="blog"]')).to_have_text("Blog")
+        self.goto("read.html?post=9")
+        expect(self.page.locator(".article-title")).to_have_text("Another year has passed")
+        expect(self.page.locator(".article-meta")).to_contain_text("Length Long")
+
+        self.page.locator("[data-lang-switch]").click()
+        expect(self.page.locator(".article-title")).to_have_text("又是一年过去了")
+        expect(self.page.locator("html")).to_have_attribute("lang", "zh-CN")
+
     def test_splash_screen_shows_greeting_and_enters_home(self):
         self.goto("index.html")
         expect(self.page.locator(".title")).to_have_text("Hello My name is Yu Sun")
         expect(self.page.locator(".welcome")).to_have_text("欢迎来到我的网页")
         self.page.mouse.click(5, 5)
         expect(self.page.locator(".rinui-topbar")).to_be_visible()
-        expect(self.page.locator(".hero-title")).to_have_text("私のウェブページへようこそ")
-        expect(self.page.locator(".hero-subtitle")).to_have_text("欢迎来到我的网页")
+        expect(self.page.locator(".hero-title")).to_have_text("欢迎来到我的网页")
+        expect(self.page.locator(".hero-subtitle")).to_have_text("我是Yu Sun")
 
 
 if __name__ == "__main__":

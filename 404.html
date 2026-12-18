@@ -4,8 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 - 页面未找到 | Omiaちゃん的小博客</title>
+  <script src="js/i18n.js"></script>
+  <title data-i18n="notfound.title">404 - 页面未找到 | Omiaちゃん的小博客</title>
   <link rel="icon" href="images/misaka.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="css/i18n.css">
   <style>
     :root {
       --hue: 268;
@@ -58,10 +60,17 @@
 </head>
 
 <body>
+  <button type="button" class="lang-switch lang-switch-floating" data-lang-switch aria-label="Switch to English" title="Switch to English">
+    <svg class="lang-switch-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>
+    </svg>
+    <span class="lang-switch-label" data-lang-label>EN</span>
+  </button>
   <div class="container">
     <h1>404</h1>
-    <p>当前页面丢失了喵，可能是被移除或地址有误呢喵~</p>
-    <a href="home.html" class="back-btn">返回首页喵~</a>
+    <p data-i18n="notfound.message">当前页面丢失了喵，可能是网络连接不当或者是站长删除文章了呢瞄</p>  <!--或许是真的不存在了吗-->
+    <a href="home.html" class="back-btn" data-i18n="notfound.back">返回首页喵~</a>
   </div>
 </body>
 
