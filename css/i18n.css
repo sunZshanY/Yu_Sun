@@ -73,9 +73,7 @@
 
 /* Keep the theme control readable in English without breaking the mobile
    version, where the text labels are hidden. */
-html[data-lang="en"] .theme-switch { width: 188px; }
 
 @media (max-width: 480px) {
     .lang-switch { padding: 0 10px; }
-    html[data-lang="en"] .theme-switch { width: 84px; }
 }

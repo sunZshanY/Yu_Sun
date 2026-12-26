@@ -8,12 +8,7 @@
     <meta name="author" content="Omiaちゃん" />
     <title data-i18n="page.homeTitle">Yu Sun 的小博客</title>
     <link rel="icon" href="images/misaka.jpg" type="image/jpeg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="image" href="images/covers/summer.webp" />
     <link rel="stylesheet" href="css/splash.css" />
     <link rel="stylesheet" href="css/i18n.css" />
   </head>
@@ -27,46 +22,16 @@
       <span class="lang-switch-label" data-lang-label>EN</span>
     </button>
 
-    <!-- 壁纸轮播层 -->
-    <div class="wall" aria-hidden="true">
-      <div
-        class="slide"
-        style="background-image: url(&quot;images/哥伦比亚.jpg&quot;)"
-      ></div>
-      <div
-        class="slide"
-        style="background-image: url(&quot;images/我推的孩子.jpg&quot;)"
-      ></div>
-      <div
-        class="slide"
-        style="background-image: url(&quot;images/火花.jpg&quot;)"
-      ></div>
-      <div
-        class="slide"
-        style="background-image: url(&quot;images/庄方宜.jpg&quot;)"
-      ></div>
-      <div
-        class="slide"
-        style="background-image: url(&quot;images/初音未来.png&quot;)"
-      ></div>
-      <div
-        class="slide"
-        style="background-image: url(&quot;images/149550853_p0.png&quot;)"
-      ></div>
-      <div class="scrim"></div>
-    </div>
-
-    <!-- 中央标题 -->
-    <div class="stage">
+    <main class="stage">
       <div class="center">
-        <h1 class="title">Hello My name is Yu Sun</h1>
-        <div class="line" aria-hidden="true"></div>
+        <img src="images/misaka.jpg" width="64" height="64" alt="" />
+        <h1 class="title">Hello <span>My name is <strong>Yu Sun</strong></span></h1>
+        <a class="hint" href="home.html"><span data-i18n="splash.hint">点击屏幕进入</span> →</a>
       </div>
-    </div>
+    </main>
 
     <!-- 底部 -->
     <div class="foot">
-      <span class="hint" data-i18n="splash.hint">点击屏幕进入</span>
       <p class="welcome" data-i18n="splash.welcome">欢迎来到我的博客网站</p>
       <p class="icp">
         <a
@@ -90,22 +55,25 @@
     <script>
       (function () {
         "use strict";
-        var AUTO_ENTER_MS = 3200;
+        var AUTO_ENTER_MS = 1700;
         var entered = false;
         function enter() {
           if (entered) return;
           entered = true;
-          location.href = "home.html";
+          location.replace("home.html");
         }
-        document.addEventListener("click", enter);
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest("button, a")) enter();
+        });
         document.addEventListener("keydown", function (e) {
-          if (e.target && e.target.closest && e.target.closest("[data-lang-switch]")) return;
+          if (e.target && e.target.closest && e.target.closest("button, a")) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             enter();
           }
         });
-        setTimeout(enter, AUTO_ENTER_MS);
+        var timer = setTimeout(enter, AUTO_ENTER_MS);
+        document.addEventListener("focusin", function () { clearTimeout(timer); });
       })();
     </script>
   </body>

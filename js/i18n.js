@@ -49,7 +49,12 @@
         'theme.lightShort': 'Light',
         'theme.darkShort': 'Dark',
         'hero.label': 'Site introduction',
-        'hero.subtitle': 'My name is Yu Sun',
+        'hero.subtitle': 'My name is <strong>Yu Sun</strong>',
+        'hero.bio': 'Code, maimai, and everyday life.',
+        'hero.prev': 'Previous wallpaper',
+        'hero.next': 'Next wallpaper',
+        'blog.filters': 'Filter',
+        'wallpaper.names.summer': 'Miku.png',
 
         // ---------- 侧栏 ----------
         'sidebar.label': 'Navigation',

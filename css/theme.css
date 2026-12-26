@@ -5,12 +5,10 @@
 
 :root {
     /* 主题色相（0-360，参考 Mizuki 的 --hue 设计，默认靛蓝） */
-    --hue: 268;
+    --hue: 245;
 
     /* ---------- 材质 / 表面（OKLCH 色相微染，参考 Mizuki variables.styl） ---------- */
-    --rinui-bg:          oklch(0.965 0.008 var(--hue));
     --rinui-surface:     oklch(1 0 0);
-    --rinui-surface-2:   oklch(0.945 0.012 var(--hue));
     --rinui-surface-3:   oklch(0.915 0.018 var(--hue));
     --rinui-topbar:      rgba(255, 255, 255, 0.72);
     --rinui-sidebar:     transparent;
@@ -24,13 +22,10 @@
     --rinui-float-panel: oklch(1 0 0);
 
     /* ---------- 边框 ---------- */
-    --rinui-border:       oklch(0.90 0.01 var(--hue) / 0.9);
     --rinui-border-hov:   oklch(0.86 0.015 var(--hue));
     --rinui-border-strong:oklch(0.78 0.03 var(--hue));
 
     /* ---------- 强调色（OKLCH 同 Mizuki） ---------- */
-    --rinui-accent:       oklch(0.62 0.19 var(--hue));
-    --rinui-accent-hover: oklch(0.70 0.16 var(--hue));
     --rinui-accent-soft:  oklch(0.62 0.19 var(--hue) / 0.10);
     --rinui-accent-line:  oklch(0.62 0.19 var(--hue) / 0.35);
     --rinui-on-accent:    #FFFFFF;
@@ -39,11 +34,8 @@
     --rinui-tag-bg:       oklch(0.62 0.19 var(--hue) / 0.09);
 
     /* ---------- 文本 ---------- */
-    --rinui-text:         oklch(0.24 0.02 var(--hue));
     --rinui-text-reg:     oklch(0.30 0.02 var(--hue));
     --rinui-text-sub:     oklch(0.42 0.02 var(--hue));
-    --rinui-text-muted:   oklch(0.55 0.015 var(--hue));
-    --rinui-text-stat:    oklch(0.58 0.015 var(--hue));
     --rinui-text-dis:     oklch(0.68 0.01 var(--hue));
     --rinui-text-ver:     oklch(0.72 0.01 var(--hue));
     /* 深色文本（用于横幅上的文字） */
@@ -58,7 +50,7 @@
     --rinui-gold-soft:    oklch(0.68 0.15 75 / 0.12);
 
     /* ---------- 字体 ---------- */
-    --font-cn:    'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-cn:    'Inter', 'Arial', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
     --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
     --font-mono:  'JetBrains Mono', 'SF Mono', Consolas, 'Cascadia Code', monospace;
 
@@ -85,12 +77,20 @@
     /* 内容动画延迟（参考 Mizuki --content-delay） */
     --content-delay: 150ms;
 
+    --rinui-bg: #fff;
+    --rinui-text: #111d33;
+    --rinui-accent: #0965c5;
+    --rinui-accent-hover: #0756aa;
+    --rinui-text-muted: #627187;
+    --rinui-text-stat: #627187;
+    --rinui-border: #e0e6ed;
+    --rinui-surface-2: #f4f7fb;
+    --hero-base: #e8f6ff;
     color-scheme: light;
 }
 
 /* ---------- 设计令牌：深色 ---------- */
 :root[data-theme="dark"] {
-    --rinui-bg:          oklch(0.17 0.016 var(--hue));
     --rinui-surface:     oklch(0.22 0.02 var(--hue));
     --rinui-surface-2:   oklch(0.19 0.018 var(--hue));
     --rinui-surface-3:   oklch(0.16 0.015 var(--hue));
@@ -120,8 +120,6 @@
     --rinui-text:         oklch(0.93 0.01 var(--hue));
     --rinui-text-reg:     oklch(0.87 0.012 var(--hue));
     --rinui-text-sub:     oklch(0.78 0.015 var(--hue));
-    --rinui-text-muted:   oklch(0.62 0.015 var(--hue));
-    --rinui-text-stat:    oklch(0.62 0.015 var(--hue));
     --rinui-text-dis:     oklch(0.47 0.01 var(--hue));
     --rinui-text-ver:     oklch(0.40 0.01 var(--hue));
     --rinui-deep-text:    oklch(0.90 0.01 var(--hue));
@@ -138,6 +136,10 @@
     --rinui-shadow-lg: 0 16px 40px oklch(0 0 0 / 0.55);
     --rinui-shadow-nav:0 2px 8px oklch(0 0 0 / 0.35);
 
+    --hero-base: #122840;
+    --rinui-bg: #0c1421;
+    --rinui-text-stat: #a3b2c7;
+    --rinui-text-muted: #a3b2c7;
     color-scheme: dark;
 }
 
@@ -152,7 +154,7 @@
     display: inline-flex;
     align-items: stretch;
     flex: 0 0 auto;
-    width: 164px;
+    width: 78px;
     padding: 4px;
     border: 1px solid var(--rinui-border);
     border-radius: 999px;
@@ -187,9 +189,9 @@
     justify-content: center;
     flex: 1 1 0;
     min-width: 0;
-    min-height: 32px;
+    min-height: 26px;
     gap: 6px;
-    padding: 6px 8px;
+    padding: 4px 6px;
     border: 0;
     border-radius: 999px;
     background: transparent;
@@ -234,9 +236,14 @@
         border-color var(--theme-duration) var(--ease-smooth),
         color var(--theme-duration) var(--ease-smooth);
 }
-@media (max-width: 480px) {
-    .theme-switch { width: 84px; }
-    .theme-switch-label { display: none; }
+.theme-switch-label { display: none; }
+header .lang-switch { border: 0; background: transparent; padding: 0 7px; }
+header .auth-pill-login { background: var(--rinui-text); color: var(--rinui-bg); }
+@media (max-width: 540px) {
+    header .lang-switch-icon { display: none; }
+    header .auth-pill { max-width: 88px; }
+    header .auth-pill-user { width: 36px; padding: 0; }
+    header .auth-pill-user .auth-pill-label, header .auth-pill-user .auth-pill-admin { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

@@ -266,7 +266,7 @@ class FrontendTests(unittest.TestCase):
         self.page.emulate_media(reduced_motion="reduce")
         for width in [320, 375, 480, 768, 1440]:
             self.page.set_viewport_size({"width": width, "height": 850})
-        for path in ["home.html", "read.html?post=1"]:
+            for path in ["home.html", "read.html?post=1"]:
                 with self.subTest(width=width, path=path):
                     self.goto(path)
                     self.page.get_by_role("button", name="深色主题", exact=True).click()
@@ -350,13 +350,13 @@ class FrontendTests(unittest.TestCase):
         expect(self.page.locator("html")).to_have_attribute("lang", "en")
         expect(self.page.locator('[data-panel="blog"]')).to_have_text("Blog")
         expect(self.page.locator("#blogHeading")).to_contain_text("A few notes")
-        expect(self.page.locator(".blog-card-title").nth(1)).to_have_text(
+        expect(self.page.locator('[data-blog-id="2"] .blog-card-title')).to_have_text(
             "The Earth chart is pretty satisfying")
         expect(self.page.locator(".hero-title")).to_have_text("Welcome to my website")
         expect(self.page.locator(".hero-subtitle")).to_have_text("My name is Yu Sun")
-        expect(self.page.locator('[data-i18n="intro.attribute"]')).to_have_text(
+        expect(self.page.locator('[data-i18n-html="intro.attribute"]')).to_have_text(
             "Attribute: Pure slut & Turing")
-        expect(self.page.locator('[data-i18n="intro.maimaiRating"]')).to_have_text(
+        expect(self.page.locator('[data-i18n-html="intro.maimaiRating"]')).to_have_text(
             "maimai DX rating: 13417 awmc")
         wallpaper = self.page.locator("#wallpaperInfo")
         expect(wallpaper).to_contain_text("Local wallpaper |")
@@ -373,6 +373,23 @@ class FrontendTests(unittest.TestCase):
         self.page.locator("[data-lang-switch]").click()
         expect(self.page.locator(".article-title")).to_have_text("又是一年过去了")
         expect(self.page.locator("html")).to_have_attribute("lang", "zh-CN")
+
+    def test_latest_first_and_collapsed_filter_preserves_selection(self):
+        self.api({"posts": [POST, dict(POST, id=2, date="2026-10-02",
+                                        title="Next post", tags=["music"])]})
+        self.goto()
+        expect(self.page.locator(".blog-card-title").first).to_have_text("Next post")
+        toggle = self.page.locator(".filter-toggle")
+        toggle.click()
+        self.page.locator('[data-tag="test"]').click()
+        toggle.click()
+        expect(self.page.locator("#blogTagFilter")).to_be_hidden()
+        expect(self.page.locator(".blog-card-title")).to_have_text("Fresh article")
+        self.page.locator("#blogSearch").fill("Next")
+        expect(self.page.locator("#blogEmpty")).to_be_visible()
+        toggle.click()
+        self.page.locator('[data-tag=""]').click()
+        expect(self.page.locator(".blog-card-title")).to_have_text("Next post")
 
     def test_splash_screen_shows_greeting_and_enters_home(self):
         self.goto("index.html")

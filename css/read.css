@@ -1,7 +1,3 @@
-/* ==========================================================================
-   Omiaちゃん Blog — 阅读页 v6.0（Mizuki 风格 MD3）
-   ========================================================================== */
-
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -19,28 +15,6 @@ body {
 a { color: var(--rinui-accent); }
 ::selection { background: var(--rinui-accent-line); }
 
-/* ---------- 背景层（与首页一致的壁纸 + 遮罩） ---------- */
-.bg-layer {
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    transition: opacity 0.4s var(--ease-smooth);
-}
-.bg-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--rinui-overlay);
-    backdrop-filter: saturate(1.1) blur(2px);
-    -webkit-backdrop-filter: saturate(1.1) blur(2px);
-    transition: background var(--theme-duration) var(--ease-smooth);
-}
-
-/* ---------- 顶栏（悬浮毛玻璃） ---------- */
 .read-topbar {
     position: sticky;
     top: 12px;
@@ -51,7 +25,7 @@ a { color: var(--rinui-accent); }
     gap: 12px;
     max-width: 880px;
     margin: 12px auto 0;
-    padding: 10px 18px;
+    padding: 10px 14px;
     border-radius: var(--radius-large);
     background: var(--rinui-topbar);
     border: 1px solid var(--rinui-border);
@@ -102,7 +76,7 @@ a { color: var(--rinui-accent); }
     margin: 16px auto 0;
     padding: 38px 46px;
     border-radius: var(--radius-large);
-    background: var(--rinui-card-transparent);
+    background: var(--rinui-surface);
     border: 1px solid var(--rinui-border);
     box-shadow: var(--rinui-shadow-sm);
     backdrop-filter: blur(16px);
@@ -117,7 +91,7 @@ a { color: var(--rinui-accent); }
 .article-header { margin-bottom: 22px; }
 .article-title {
     margin: 0 0 14px;
-    font-size: clamp(22px, 4vw, 30px);
+    font-size: clamp(24px, 4vw, 38px);
     font-weight: 800;
     line-height: 1.4;
     letter-spacing: 0.3px;
@@ -237,11 +211,19 @@ a { color: var(--rinui-accent); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 640px) {
-    .read-topbar { top: 8px; margin: 8px 10px 0; border-radius: var(--rinui-radius-m); }
+    .read-back { padding: 7px; }
+    .read-topbar { padding: 8px; gap: 4px; top: 8px; margin: 8px 10px 0; border-radius: var(--rinui-radius-m); }
     .read-main { margin: 12px 10px 0; padding: 24px 18px; border-radius: var(--rinui-radius-m); }
     .read-footer { margin: 12px 10px 20px; border-radius: var(--rinui-radius-m); }
     .read-top-title { display: none; }
     .read-top-actions { gap: 8px; }
     .article-hero-grid { grid-template-columns: 1fr 1fr; }
     .article-hero-grid img { height: 130px; }
+}
+
+@media (max-width: 430px) {
+    .read-top-actions { gap: 3px; }
+    .read-back { font-size: 12px; gap: 4px; padding: 4px; }
+    .read-top-actions .auth-pill { width: 36px; padding: 0; }
+    .read-top-actions .auth-pill-label { display: none; }
 }

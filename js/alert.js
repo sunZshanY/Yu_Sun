@@ -5,7 +5,7 @@
  * 数据：data/posts.json（GitHub 托管，每日更新）
  * 评论：文章阅读页（read.html）底部，登录后参与（js/comments.js）
  * 访客：localStorage 本地存储
- * 设计：Mizuki 风格 Material Design 3
+ * 首页与文章索引
  */
 (function() {
     'use strict';
@@ -68,8 +68,17 @@
         if (b.images1) out.push(b.images1);
         return out.filter(function(x){ return typeof x === 'string' && x.trim(); });
     }
-    function _imgTag(title, src) {
-        return '<img src="' + _safeAttr(src) + '" alt="' + _safeAttr(title) + '" class="blog-image" loading="lazy" onclick="event.stopPropagation();openLightbox(\'' + _safeAttr(src) + '\')" onerror="this.parentElement.style.display=\'none\'">';
+    // The index uses small covers. Full-size attachments remain in the reader.
+    var covers = {
+        1: 'hello.webp', 2: 'earth.webp', 3: 'linux.svg',
+        4: 'paper.svg', 5: 'school.svg', 6: 'rating.webp',
+        7: 'messages.svg', 8: 'code.svg', 9: 'desk.webp'
+    };
+
+    function _cover(post) {
+        var file = covers[post.id];
+        var src = file ? 'images/covers/' + file : _imgList(post)[0] || 'images/covers/paper.svg';
+        return '<div class="post-cover"><img loading="lazy" src="' + _safeAttr(src) + '" alt=""></div>';
     }
 
     function _debounce(fn, ms) {
@@ -98,9 +107,9 @@
     }
 
     // ========== 背景 (雫API) ==========
-    var FALLBACK_BG = ['images/哥伦比亚.jpg','images/我推的孩子.jpg','images/火花.jpg','images/庄方宜.jpg'];
-    var _fallbackIdx = -1;  // 本地轮播指针
-    var _apiOnline = false; // 记录上次 API 状态
+    var FALLBACK_BG = ['images/初音未来.png','images/149550853_p0.png','images/哥伦比亚.jpg','images/我推的孩子.jpg','images/火花.jpg','images/庄方宜.jpg'];
+    var _fallbackIdx = 0;  // 本地轮播指针
+    var artRequest = 0;
 
     function _setApiStatus(state) {
         if (!E.apiDot || !E.apiLabel) return;
@@ -123,29 +132,19 @@
     }
 
     function _setBg(src, fromApi) {
-        if (!E.bgLayer) return;
-        // 淡入淡出交叉过渡
-        E.bgLayer.style.opacity = '0';
-        setTimeout(function() {
-            E.bgLayer.style.backgroundImage = "url('"+src+"')";
-            E.bgLayer.style.opacity = '1';
-            g_currentBgSrc = src;
-            g_currentBgIsApi = !!fromApi;
-            _updateWallpaperInfo();
-        }, 400);
+        g_currentBgSrc = src;
+        g_currentBgIsApi = fromApi;
+        var display = src === FALLBACK_BG[0] ? 'images/covers/summer.webp' : src;
+        E.bgLayer.style.backgroundImage = 'url("' + display + '")';
+        _updateWallpaperInfo();
     }
 
-    function _nextFallback() {
-        _fallbackIdx = (_fallbackIdx + 1) % FALLBACK_BG.length;
-        return FALLBACK_BG[_fallbackIdx];
-    }
-
-    function _randFallback() {
-        // 首次随机选一张，避免总从第一张开始
-        if (_fallbackIdx < 0) {
-            _fallbackIdx = Math.floor(Math.random() * FALLBACK_BG.length);
-        }
-        return FALLBACK_BG[_fallbackIdx];
+    function _stepArt(delta) {
+        artRequest++;
+        clearInterval(bgLooper);
+        _fallbackIdx = (_fallbackIdx + delta + FALLBACK_BG.length) % FALLBACK_BG.length;
+        _setBg(FALLBACK_BG[_fallbackIdx], false);
+        _setApiStatus('fallback');
     }
 
     function _tryApiBg() {
@@ -170,39 +169,32 @@
     }
 
     async function _paintBg() {
-        if (!E.bgLayer) return;
-        // 首次加载：立即显示本地壁纸兜底
-        var currentBg = E.bgLayer.style.backgroundImage;
-        if (!currentBg || currentBg === 'none') {
-            var fb = _randFallback();
-            E.bgLayer.style.backgroundImage = "url('"+fb+"')";
-            E.bgLayer.style.opacity = '1';
-            g_currentBgSrc = fb;
-            g_currentBgIsApi = false;
-            _updateWallpaperInfo();
-        }
-        // 尝试从雫API获取新图片
+        if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var request = ++artRequest;
         var src = await _tryApiBg();
-        if (src && src.indexOf('data:') === -1) {
+        if (request !== artRequest) return;
+        if (src) {
             _setBg(src, true);
-            _apiOnline = true;
             _setApiStatus('online');
         } else {
-            // API 不可用 → 本地壁纸轮播
-            _apiOnline = false;
-            _setBg(_nextFallback(), false);
+            _fallbackIdx = (_fallbackIdx + 1) % FALLBACK_BG.length;
+            _setBg(FALLBACK_BG[_fallbackIdx], false);
             _setApiStatus('fallback');
         }
     }
 
     function _startBgLoop() {
-        if (bgLooper) clearInterval(bgLooper);
-        _paintBg();
+        _setBg(FALLBACK_BG[0], false);
+        _setApiStatus('fallback');
+        $('#prevArt').addEventListener('click', function () { _stepArt(-1); });
+        $('#nextArt').addEventListener('click', function () { _stepArt(1); });
+        $('#viewArt').addEventListener('click', window.openCurrentWallpaper);
         bgLooper = setInterval(_paintBg, BG_TICK);
     }
 
     // ========== 壁纸信息展示 ==========
     var WALLPAPER_NAME_KEYS = {
+        '初音未来.png': 'wallpaper.names.summer',
         '哥伦比亚.jpg': 'wallpaper.names.columbia',
         '我推的孩子.jpg': 'wallpaper.names.oshiNoKo',
         '火花.jpg': 'wallpaper.names.spark',
@@ -260,7 +252,9 @@
     function _loadPosts() {
         return window.OmiBlog.posts.load().then(function (data) {
             if (data.logo) _applyLogo(data.logo);
-            g_postHeap = data.posts;
+            g_postHeap = data.posts.slice().sort(function (a, b) {
+                return String(b.date || '').localeCompare(String(a.date || ''));
+            });
         });
     }
 
@@ -346,6 +340,10 @@
     // ========== 导航 ==========
     function _wireNav() {
         var btns=$$('.sidebar-btn[data-panel]'), panes=$$('.content-panel'), content=$('#mainContent');
+        $('#heroAbout').addEventListener('click', function () {
+            $('[data-panel="about"]').click();
+            content.scrollIntoView({ block: 'start' });
+        });
         btns.forEach(function(b){
             b.addEventListener('click',function(){
                 if(this.classList.contains('disabled')||this.disabled)return;
@@ -355,7 +353,7 @@
                 panes.forEach(function(p){p.classList.remove('active');});
                 var t=document.getElementById(tid);
                 if(t){t.classList.add('active');t.style.animation='none';void t.offsetWidth;t.style.animation='';}
-                if(content)content.scrollTop=0;
+                if (content.getBoundingClientRect().top < 0) content.scrollIntoView({ block: 'start' });
             });
         });
     }
@@ -363,7 +361,8 @@
     // ========== 博客渲染 ==========
     function _paintTagFilter() {
         if (!E.tagFilter) return;
-        var map = {};
+        $('#filterCount').textContent = g_selectedTags.length || '';
+        var map = Object.create(null);
         g_postHeap.forEach(function(b){
             (Array.isArray(b.tags) ? b.tags : []).forEach(function(t){ map[t] = (map[t] || 0) + 1; });
         });
@@ -374,6 +373,9 @@
             h += '<button type="button" class="filter-chip' + (on ? ' active' : '') + '" data-tag="' + _safeAttr(t) + '">' + _safeHTML(t) + '</button>';
         });
         E.tagFilter.innerHTML = h;
+        E.tagFilter.querySelectorAll('button').forEach(function (chip) {
+            chip.setAttribute('aria-pressed', String(chip.classList.contains('active')));
+        });
     }
 
     function _paintPosts() {
@@ -384,6 +386,7 @@
             return g_selectedTags.every(function(t){ return Array.isArray(b.tags) && b.tags.indexOf(t) !== -1; });
         });
 
+        $('#postCount').textContent = f.length;
         E.blogList.innerHTML = '';
         if (!f.length) { E.blogList.style.display='none'; E.blogEmpty.classList.remove('hidden'); E.blogEmpty.querySelector('.empty-subtitle').textContent=(s||g_selectedTags.length)?T('blog.noResults','没有匹配的结果…'):T('blog.comingSoon','敬请期待新文章~'); return; }
         E.blogList.style.display=''; E.blogEmpty.classList.add('hidden');
@@ -391,14 +394,16 @@
         f.forEach(function(b){
             var card=document.createElement('article'); card.className='blog-card'; card.dataset.blogId=b.id;
             var tagsH=(Array.isArray(b.tags) ? b.tags : []).map(function(t){return'<span class="blog-tag">'+_safeHTML(t)+'</span>';}).join('');
-            var imgs = _imgList(b);
-            var picH = '';
-            if (imgs.length === 1) {
-                picH = '<div class="blog-image-wrapper">' + _imgTag(b.title, imgs[0]) + '</div>';
-            } else if (imgs.length > 1) {
-                picH = '<div class="blog-images-grid">' + imgs.map(function(src){ return '<div class="blog-image-wrapper">' + _imgTag(b.title, src) + '</div>'; }).join('') + '</div>';
-            }
-            card.innerHTML='<div class="blog-date">'+_safeHTML(b.date)+'</div><h3 class="blog-card-title" title="'+_safeAttr(T('blog.cardTitle','点击查看完整文章'))+'">'+_safeHTML(b.title)+'</h3>'+picH+'<div class="blog-body"><p>'+_safeHTML(b.content)+'</p></div><div class="blog-tags-row">'+tagsH+'</div><span class="read-more" data-action="expand">'+_safeHTML(T('blog.readMore','展开阅读 ↓'))+'</span>';
+            var url = 'read.html?post=' + encodeURIComponent(b.id);
+            card.innerHTML = _cover(b) +
+                '<div class="blog-date"><time>' + _safeHTML(b.date) + '</time></div>' +
+                '<h3 class="blog-card-title"><a href="' + url + '">' + _safeHTML(b.title) + '</a></h3>' +
+                '<div class="blog-body"><p>' + _safeHTML(b.content.trim()) + '</p></div>' +
+                '<div class="blog-tags-row">' + tagsH + '</div>' +
+                '<button type="button" class="read-more" aria-expanded="false" data-action="expand">' +
+                _safeHTML(T('blog.readMore', '展开阅读 ↓')) + '</button>';
+            var img = card.querySelector('img');
+            img.addEventListener('error', function () { this.src = 'images/covers/paper.svg'; }, { once: true });
             E.blogList.appendChild(card);
         });
     }
@@ -412,6 +417,7 @@
             if (!card) return;
             var body = card.querySelector('.blog-body');
             var isExpanded = card.classList.contains('expanded');
+            rm.setAttribute('aria-expanded', String(!isExpanded));
             if (isExpanded) {
                 card.classList.remove('expanded');
                 rm.setAttribute('data-action', 'expand');
@@ -426,7 +432,7 @@
         }
         // 点击博客卡片 → 跳转阅读页
         var c=e.target.closest('.blog-card'); if(!c)return;
-        if(e.target.closest('button')||e.target.closest('.blog-image'))return;
+        if(e.target.closest('button, a') || String(window.getSelection()))return;
         var id=parseInt(c.dataset.blogId,10);
         if(id) location.href = 'read.html?post=' + id;
     }
@@ -462,6 +468,11 @@
         E.blogSearch.addEventListener('input', _debounce(_paintPosts, 300));
         E.blogList.addEventListener('click', _cardClick);
         if (E.tagFilter) {
+            var toggle = $('.filter-toggle');
+            toggle.addEventListener('click', function () {
+                E.tagFilter.hidden = !E.tagFilter.hidden;
+                toggle.setAttribute('aria-expanded', String(!E.tagFilter.hidden));
+            });
             E.tagFilter.addEventListener('click', function(e){
                 var chip = e.target.closest('.filter-chip');
                 if (!chip) return;
@@ -472,7 +483,9 @@
                     if (idx === -1) g_selectedTags.push(tag);
                     else g_selectedTags.splice(idx, 1);
                 }
+                var index = Array.from(E.tagFilter.children).indexOf(chip);
                 _paintTagFilter();
+                E.tagFilter.children[index].focus({ preventScroll: true });
                 _paintPosts();
             });
         }
@@ -485,6 +498,12 @@
 
         window.addEventListener('keydown', function(e){
             if(e.key==='Escape'){
+                var lightbox = $('.lightbox-overlay');
+                if (lightbox) { lightbox.remove(); return; }
+                if (!E.tagFilter.hidden && E.tagFilter.contains(document.activeElement)) {
+                    $('.filter-toggle').click();
+                    $('.filter-toggle').focus();
+                }
                 if(E.detailModal&&!E.detailModal.classList.contains('hidden'))window.closeModal('blogDetailModal');
             }
         });
@@ -499,7 +518,7 @@
 
     // ========== 入口 ==========
     async function _kickstart() {
-        _setApiStatus('checking');
+        _startBgLoop();
         _updateWallpaperInfo();
         _eyeBump();
         _wireItUp();
@@ -514,7 +533,7 @@
     window.addEventListener('DOMContentLoaded', async function() {
         document.body.classList.add('loaded');
         await _kickstart();
-        _startBgLoop();
+
     });
 
     // ========== 暴露全局 ==========

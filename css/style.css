@@ -1,11 +1,3 @@
-/* ==========================================================================
-   Omiaちゃん Blog — 主样式 v6.0
-   参考 Mizuki（Material Design 3）：
-   - 全屏壁纸 + 毛玻璃卡片（wallpaper-transparent 模式）
-   - 16px 大圆角 / 柔和表面 / OKLCH 色相驱动
-   - 顶栏悬浮、侧栏 MD3 导航指示条
-   ========================================================================== */
-
 /* ---------- 基础 ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -38,29 +30,6 @@ button { font-family: inherit; }
     background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--rinui-border-strong); background-clip: content-box; }
-
-/* ---------- 背景层（雫API 壁纸 + 遮罩，保留原功能） ---------- */
-.bg-layer {
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    opacity: 1;
-    transition: opacity 0.4s var(--ease-smooth);
-    will-change: background-image;
-}
-.bg-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--rinui-overlay);
-    backdrop-filter: saturate(1.1) blur(2px);
-    -webkit-backdrop-filter: saturate(1.1) blur(2px);
-    transition: background var(--theme-duration) var(--ease-smooth);
-}
 
 /* ---------- Toast ---------- */
 .toast-container {
@@ -99,492 +68,198 @@ button { font-family: inherit; }
     to { opacity: 0; transform: translateY(10px) scale(0.97); }
 }
 
-/* ==========================================================================
-   布局骨架
-   ========================================================================== */
-.rinui-layout {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 16px;
-}
 
-/* ---------- 顶栏（悬浮毛玻璃，参考 Mizuki navbar 透明模式） ---------- */
+/* Site header */
+.rinui-layout { width: min(1180px, 90%); margin: auto; }
+.rinui-topbar, .topbar-left, .topbar-right, .rinui-sidebar, .hero-links, .art-controls,
+.hero-links > *, .panel-header, .filter-toggle, .search-bar, .panel-title {
+    display: flex;
+    align-items: center;
+}
 .rinui-topbar {
     position: sticky;
-    top: 12px;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 12px 0 4px;
-    padding: 8px 18px;
-    border-radius: var(--radius-large);
-    background: var(--rinui-topbar);
-    border: 1px solid var(--rinui-border);
-    box-shadow: var(--rinui-shadow-nav);
-    backdrop-filter: blur(18px) saturate(1.4);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    z-index: 90;
+    top: 0;
+    background: var(--rinui-bg);
+    min-height: 82px;
+    justify-content: space-between;
 }
-.topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-.topbar-logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    object-fit: cover;
-    box-shadow: var(--rinui-shadow-sm);
-}
-.topbar-title {
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex: 0 0 auto;
-}
-
-/* API 状态指示 */
-.status-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--rinui-surface-2);
-    border: 1px solid var(--rinui-border);
-    font-size: 12px;
-    color: var(--rinui-text-muted);
-    cursor: default;
-}
-.status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--rinui-text-dis);
-    transition: background 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
-}
-.status-dot.connected { background: var(--rinui-green); box-shadow: 0 0 0 3px var(--rinui-green-soft); }
-.status-dot.fallback  { background: var(--rinui-gold);  box-shadow: 0 0 0 3px var(--rinui-gold-soft); }
-.status-label.connected { color: var(--rinui-green); }
-.status-label.fallback  { color: var(--rinui-gold); }
-
-/* ---------- 横幅 Hero（进入页面第一屏：标题居中 + 底部小字） ---------- */
-.rinui-hero {
-    position: relative;
-    margin: 4px 0 8px;
-    min-height: 300px;
-    border-radius: var(--radius-large);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    box-shadow: var(--rinui-shadow-md);
-    border: 1px solid var(--rinui-border);
-    isolation: isolate;
-}
-/* 让 hero 透明地透出 bgLayer 的壁纸 */
-.rinui-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-        180deg,
-        transparent 0%,
-        transparent 42%,
-        var(--rinui-veil) 100%
-    );
-}
-.hero-text { text-align: center; }
-.hero-title {
-    margin: 0;
-    padding: 0 22px;
-    font-size: clamp(32px, 5.6vw, 58px);
-    font-weight: 800;
-    letter-spacing: 1px;
-    line-height: 1.3;
-    color: #fff;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
-    min-height: 1.3em;
-}
-/* 打字机光标（JS 打字的整个过程中持续闪烁） */
-.hero-title.typing::after,
-.hero-title.typed::after {
-    content: '▌';
-    margin-left: 2px;
-    color: rgba(255, 255, 255, 0.92);
-    animation: caretBlink 1.05s steps(1, end) infinite;
-}
-@keyframes caretBlink {
-    0%, 55% { opacity: 1; }
-    56%, 100% { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .hero-title.typing::after,
-    .hero-title.typed::after { animation: none; }
-}
-.hero-subtitle {
-    margin: 16px 0 0;
-    font-size: 13.5px;
-    font-weight: 500;
-    letter-spacing: 3px;
-    color: rgba(255, 255, 255, 0.82);
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
-}
-
-/* ---------- 主体 ---------- */
-.rinui-main {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-columns: 236px minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-    padding-bottom: 16px;
-}
-
-/* ---------- 侧栏（MD3 导航） ---------- */
-.rinui-sidebar {
-    position: sticky;
-    top: 88px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 12px;
-    border-radius: var(--radius-large);
-    background: var(--rinui-card-transparent);
-    border: 1px solid var(--rinui-border);
-    box-shadow: var(--rinui-shadow-sm);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-}
-.sidebar-label {
-    padding: 2px 14px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: var(--rinui-text-stat);
-}
+.topbar-left { gap: 11px; font: 800 23px/1 var(--font-cn); color: inherit; letter-spacing: -.9px; }
+.topbar-logo { border-radius: 50%; width: 39px; height: 39px; object-fit: cover; }
+.topbar-right { gap: 13px; }
+.rinui-sidebar { gap: clamp(20px, 3.2vw, 46px); }
 .sidebar-btn {
     position: relative;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    width: 100%;
-    padding: 11px 14px;
+    padding: 12px 0;
     border: 0;
-    border-radius: var(--rinui-radius-m);
     background: transparent;
     color: var(--rinui-text-sub);
-    font-size: 14px;
-    font-weight: 550;
-    text-align: left;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth),
-        transform 0.18s var(--ease-smooth);
-    -webkit-tap-highlight-color: transparent;
 }
-.sidebar-btn:hover {
-    background: var(--rinui-surface-2);
-    color: var(--rinui-text);
-}
-.sidebar-btn:active { transform: scale(0.985); }
-/* MD3 导航指示条 */
-.sidebar-btn::before {
-    content: '';
+.sidebar-btn.active, .sidebar-btn:hover { color: var(--rinui-accent); }
+.sidebar-btn.active::after {
+    content: "";
     position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%) scaleY(0);
-    width: 3.5px;
-    height: 55%;
-    border-radius: 999px;
-    background: var(--rinui-accent);
-    transition: transform 0.22s var(--ease-out-quart);
+    inset: auto 15% 1px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 3px;
 }
-.sidebar-btn.active {
-    background: var(--rinui-active);
-    color: var(--rinui-accent);
-    font-weight: 650;
-}
-.sidebar-btn.active::before { transform: translateY(-50%) scaleY(1); }
-.sidebar-spacer { flex: 1 1 auto; }
-.sidebar-version {
-    padding: 8px 14px 2px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--rinui-text-dis);
+.line-icon {
+    width: 18px; height: 18px;
+    stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+    fill: none; flex-shrink: 0;
 }
 
-/* ---------- 内容区 ---------- */
-.rinui-content {
-    min-width: 0;
-    max-height: calc(100vh - 112px);
-    overflow-y: auto;
-    padding: 6px 4px 24px 2px;
-    scrollbar-width: thin;
-}
-.content-panel {
-    display: none;
-    border-radius: var(--radius-large);
-    background: var(--rinui-card-transparent);
-    border: 1px solid var(--rinui-border);
-    box-shadow: var(--rinui-shadow-sm);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    padding: 26px 28px;
-    margin-bottom: 16px;
-}
-.content-panel.active {
-    display: block;
-    animation: panelIn 0.45s var(--ease-out-quart) both;
-    animation-delay: var(--content-delay);
-}
-@keyframes panelIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: none; }
-}
-.panel-header {
+/* Cover */
+.rinui-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--hero-base);
+    border-radius: 22px;
+    min-height: clamp(330px, 30vw, 390px);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
 }
-.panel-title {
+.bg-layer {
+    position: absolute;
+    inset: 0 0 0 18%;
+    z-index: -1;
+    background: url('../images/covers/summer.webp') center 44% / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent 4%, #0002 21%, #000 49%);
+}
+.hero-text { padding: 38px 5.4%; }
+.hero-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     margin: 0;
-    font-size: 21px;
-    font-weight: 750;
-    letter-spacing: 0.3px;
-    color: var(--rinui-text);
-}
-.panel-title .panel-accent {
-    display: inline-block;
-    width: 26px;
-    height: 5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--rinui-accent), var(--rinui-accent-hover));
-    margin-right: 10px;
-    vertical-align: middle;
-}
-
-/* ==========================================================================
-   博客面板
-   ========================================================================== */
-.search-bar {
-    position: relative;
-    margin-bottom: 20px;
-}
-.search-icon {
-    position: absolute;
-    left: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 15px;
-    height: 15px;
-    border: 2px solid var(--rinui-text-stat);
-    border-radius: 50%;
-    pointer-events: none;
-}
-.search-icon::after {
-    content: '';
-    position: absolute;
-    right: -5px;
-    bottom: -4px;
-    width: 7px;
-    height: 2px;
-    background: var(--rinui-text-stat);
-    border-radius: 2px;
-    transform: rotate(45deg);
-}
-.search-bar input {
-    width: 100%;
-    padding: 12px 18px 12px 44px;
-    border-radius: var(--radius-large);
-    border: 1px solid var(--rinui-border);
-    background: var(--rinui-surface-2);
-    color: var(--rinui-text);
-    font: inherit;
     font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth),
-        background-color var(--theme-duration) var(--ease-smooth);
-}
-.search-bar input::placeholder { color: var(--rinui-text-stat); }
-.search-bar input:focus {
-    border-color: var(--rinui-accent-line);
-    box-shadow: 0 0 0 3.5px var(--rinui-accent-soft);
-}
-
-/* ---------- 标签筛选工具 ---------- */
-.filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 18px;
-}
-.filter-chip {
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--rinui-border);
-    background: var(--rinui-surface-2);
-    color: var(--rinui-text-sub);
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.4;
-    cursor: pointer;
-    transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth),
-        border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
-    -webkit-tap-highlight-color: transparent;
-}
-.filter-chip:hover {
-    border-color: var(--rinui-accent-line);
-    color: var(--rinui-accent);
-}
-.filter-chip:active { transform: scale(0.96); }
-.filter-chip.active {
-    background: var(--rinui-accent);
-    border-color: var(--rinui-accent);
-    color: var(--rinui-on-accent);
-}
-.filter-chip.active:hover { color: var(--rinui-on-accent); }
-
-.blog-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-/* MD3 文章卡片 */
-.blog-card {
-    padding: 20px 22px;
-    border-radius: var(--radius-large);
-    background: var(--rinui-surface);
-    border: 1px solid var(--rinui-border);
-    box-shadow: var(--rinui-shadow-sm);
-    cursor: pointer;
-    transition: transform 0.22s var(--ease-out-quart),
-        box-shadow 0.22s var(--ease-out-quart),
-        border-color 0.22s var(--ease-smooth),
-        background-color var(--theme-duration) var(--ease-smooth);
-    animation: cardIn 0.5s var(--ease-out-quart) both;
-}
-@keyframes cardIn {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: none; }
-}
-.blog-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--rinui-shadow-md);
-    border-color: var(--rinui-border-hov);
-}
-.blog-date {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--rinui-text-stat);
-    padding: 3px 11px;
-    border-radius: 999px;
-    background: var(--rinui-surface-2);
-    border: 1px solid var(--rinui-border);
-    margin-bottom: 10px;
-}
-.blog-card-title {
-    margin: 0 0 10px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.45;
-    color: var(--rinui-text);
-    transition: color 0.2s var(--ease-smooth);
-}
-.blog-card:hover .blog-card-title { color: var(--rinui-accent); }
-.blog-image-wrapper {
-    margin: 12px 0;
-    border-radius: var(--rinui-radius-m);
-    overflow: hidden;
-    border: 1px solid var(--rinui-border);
-}
-.blog-images-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-    margin: 12px 0;
-}
-.blog-image {
-    width: 100%;
-    height: 190px;
-    object-fit: cover;
-    border-radius: var(--rinui-radius-m);
-    transition: transform 0.35s var(--ease-out-quart), filter 0.3s var(--ease-smooth);
-    cursor: zoom-in;
-}
-.blog-images-grid .blog-image { height: 130px; }
-.blog-image:hover { transform: scale(1.03); }
-.blog-body {
-    position: relative;
-    max-height: 96px;
-    overflow: hidden;
-    color: var(--rinui-text-sub);
-    font-size: 14px;
-}
-.blog-body::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 44px;
-    background: linear-gradient(transparent, var(--rinui-surface));
-    transition: opacity 0.25s var(--ease-smooth);
-}
-.blog-card.expanded .blog-body { max-height: none; }
-.blog-card.expanded .blog-body::after { opacity: 0; }
-.blog-body p { margin: 0; white-space: pre-wrap; word-break: break-word; }
-.blog-tags-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 12px;
-}
-.blog-tag {
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--rinui-tag-text);
-    background: var(--rinui-tag-bg);
-    border: 1px solid transparent;
-    transition: border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth);
-}
-.blog-card:hover .blog-tag { border-color: var(--rinui-accent-line); }
-.read-more {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 12.5px;
     font-weight: 650;
+    letter-spacing: .09em;
     color: var(--rinui-accent);
-    background: var(--rinui-accent-soft);
-    user-select: none;
-    transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
 }
-.read-more:hover { background: var(--rinui-active); }
+.hero-title::before { content: ''; height: 2px; width: 26px; background: currentColor; }
+.hero-text h1 {
+    margin: 15px 0 10px;
+    font: 750 clamp(36px, 4.15vw, 58px)/1.22 var(--font-cn);
+    letter-spacing: -.055em;
+}
+.hero-subtitle strong { margin-left: .18em; font-weight: 800; }
+.sun path:last-child { stroke: #172239; }
+.sun {
+    width: 1.04em; height: 1.04em; vertical-align: -.12em;
+    stroke: currentColor; stroke-width: 3; stroke-linecap: round; fill: none;
+}
+:lang(en) .hello { display: none; }
+.hero-subtitle:lang(en) { font-size: .8em; }
+.hero-subtitle:lang(en) strong { margin: 0; }
+.bio { margin: 0; color: var(--rinui-text-sub); font-size: 17px; letter-spacing: .025em; }
+.hero-links { gap: 14px; margin-top: 28px; }
+.hero-links > * {
+    gap: 9px;
+    color: var(--rinui-bg);
+    background: var(--rinui-text);
+    padding: 0 21px;
+    height: 43px;
+    font-size: 14px; font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform .2s;
+}
+.hero-links button { background: var(--rinui-surface); color: var(--rinui-text); border-color: var(--rinui-border); }
+.hero-links > *:hover { transform: translateY(-2px); }
+.art-controls { position: absolute; bottom: 20px; right: 20px; gap: 7px; }
+.art-controls button {
+    border-radius: 50%;
+    display: grid; place-items: center;
+    width: 34px; height: 34px;
+    background: #1126408c; color: white;
+    border: 1px solid #ffffff66;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+.art-controls button:hover { background: #112640; }
 
+/* Article index */
+.rinui-main { margin: 42px 0 60px; }
+.rinui-content { scroll-margin-top: 100px; }
+.content-panel { display: none; }
+.content-panel.active { display: block; animation: fadeIn .24s ease-out; }
+.panel-header { gap: 12px; margin-bottom: 23px; }
+.panel-title { font-size: 27px; line-height: 1.4; gap: 11px; letter-spacing: -.035em; margin: 0 auto 24px 0; }
+.panel-header .panel-title { margin-bottom: 0; }
+.post-count {
+    padding: 3px 9px;
+    background: var(--rinui-accent-soft);
+    color: var(--rinui-accent);
+    font-size: 14px; letter-spacing: 0; border-radius: 8px;
+}
+.post-count:empty, #filterCount:empty { display: none; }
+.search-bar, .filter-toggle {
+    color: var(--rinui-text-sub);
+    border: 1px solid var(--rinui-border);
+    border-radius: 10px;
+    height: 40px;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 14px;
+    background: var(--rinui-surface);
+}
+.search-bar { width: 240px; color: var(--rinui-text-muted); }
+.search-bar input { font: inherit; color: var(--rinui-text); width: 100%; outline: none; background: transparent; border: none; min-width: 0; }
+.search-bar input::placeholder { color: var(--rinui-text-muted); }
+.filter-toggle, .filter-chip, .read-more { cursor: pointer; font-weight: 550; }
+.filter-toggle:hover, .filter-toggle[aria-expanded=true], .search-bar:focus-within, .filter-chip:hover {
+    border-color: var(--rinui-accent);
+    color: var(--rinui-accent);
+}
+.filter-bar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 28px; }
+.filter-chip, .blog-tag {
+    background: var(--rinui-surface-2); color: var(--rinui-text-sub);
+    padding: 5px 11px; border: 1px solid transparent; border-radius: 7px; font-size: 13px;
+}
+.filter-chip.active { color: var(--rinui-bg); background: var(--rinui-text); }
+.blog-list {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 38px 26px;
+    align-items: start;
+}
+.blog-card { min-width: 0; cursor: pointer; overflow-wrap: anywhere; }
+.post-cover {
+    overflow: hidden;
+    border-radius: 15px;
+    aspect-ratio: 1.93;
+    background: var(--rinui-surface-2);
+}
+.post-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .42s var(--ease-out-quart); }
+.blog-card:hover img { transform: scale(1.045); }
+.blog-date { margin-top: 15px; font-size: 13px; color: var(--rinui-text-stat); font-variant-numeric: tabular-nums; }
+.blog-card-title { margin: 6px 0 8px; font-size: 20px; line-height: 1.45; letter-spacing: -.02em; }
+.blog-card-title a { color: inherit; }
+.blog-card:hover a { color: var(--rinui-accent); }
+.blog-body p {
+    color: var(--rinui-text-sub); font-size: 14.5px;
+    margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.blog-card.expanded .blog-body p { display: block; white-space: pre-wrap; }
+.blog-tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.blog-tag { font-size: 12px; padding: 2px 8px; }
+.read-more { border: none; padding: 7px 0; background: transparent; color: var(--rinui-accent); }
+.rinui-statusbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 24px 0 80px; color: var(--rinui-text-muted); font-size: 12px; border-top: 1px solid var(--rinui-border);
+}
+#wallpaperInfo { background: transparent; color: inherit; font: inherit; padding: 0; border: 0; }
+.status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: var(--rinui-gold); }
+.status-dot.connected { background: var(--rinui-green); }
+.status-label.fallback, .status-indicator:has(.fallback) { display: none; }
 /* 空状态 */
 .empty-state { text-align: center; padding: 56px 20px; }
 .empty-title { font-size: 17px; font-weight: 700; margin: 12px 0 4px; }
@@ -1018,26 +693,6 @@ a.intro-contact-item:hover { border-color: var(--rinui-accent-line); background:
 .intro-footer { justify-content: center; }
 .intro-footer-note { font-size: 12.5px; color: var(--rinui-text-muted); }
 
-/* ==========================================================================
-   状态栏（底部）
-   ========================================================================== */
-.rinui-statusbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 0 0 14px;
-    padding: 10px 18px;
-    border-radius: var(--radius-large);
-    background: var(--rinui-statusbar);
-    border: 1px solid var(--rinui-border);
-    box-shadow: var(--rinui-shadow-sm);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    font-size: 12px;
-    color: var(--rinui-text-muted);
-}
 .statusbar-item { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .statusbar-center { font-weight: 600; color: var(--rinui-text-sub); }
 .statusbar-separator { opacity: 0.4; }
@@ -1046,17 +701,12 @@ a.intro-contact-item:hover { border-color: var(--rinui-accent-line); background:
    音乐播放器（右侧悬浮，原创设计）
    ========================================================================== */
 .music-fab {
-    position: fixed;
-    right: 18px;
-    bottom: 110px;
-    z-index: 95;
-    width: 50px;
-    height: 50px;
+    width: 35px;
+    height: 35px;
     border-radius: 50%;
     border: 1px solid var(--rinui-border);
-    background: var(--rinui-card-transparent);
-    color: var(--rinui-accent);
-    box-shadow: var(--rinui-shadow-md);
+    background: var(--rinui-surface);
+    color: var(--rinui-text);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     display: flex;
@@ -1076,8 +726,8 @@ a.intro-contact-item:hover { border-color: var(--rinui-accent-line); background:
 
 .music-panel {
     position: fixed;
-    right: 18px;
-    bottom: 172px;
+    right: max(4%, (100% - 1180px)/2);
+    top: 72px;
     z-index: 94;
     width: 300px;
     max-width: calc(100vw - 36px);
@@ -1262,71 +912,75 @@ a.intro-contact-item:hover { border-color: var(--rinui-accent-line); background:
     animation: modalIn 0.28s var(--ease-out-quart) both;
 }
 
-/* ==========================================================================
-   入场动画（body.loaded 后逐级呈现，参考 Mizuki onload-animation）
-   ========================================================================== */
-.rinui-hero,
-.rinui-sidebar,
-.content-panel,
-.rinui-statusbar {
-    opacity: 0;
-    transform: translateY(18px);
-}
-body.loaded .rinui-hero      { animation: riseIn 0.6s var(--ease-out-quart) 0.05s forwards; }
-body.loaded .rinui-sidebar   { animation: riseIn 0.6s var(--ease-out-quart) 0.15s forwards; }
-body.loaded .rinui-statusbar { animation: riseIn 0.6s var(--ease-out-quart) 0.25s forwards; }
-@keyframes riseIn {
-    to { opacity: 1; transform: none; }
-}
 
-/* ==========================================================================
-   响应式
-   ========================================================================== */
-@media (max-width: 900px) {
-    .rinui-main { grid-template-columns: 1fr; }
-    .rinui-sidebar {
-        position: sticky;
-        top: 76px;
-        z-index: 90;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: 6px;
-        padding: 8px;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .rinui-sidebar::-webkit-scrollbar { display: none; }
-    .sidebar-label { display: none; }
-    .sidebar-btn { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 6px 13px; font-size: 12.5px; }
-    .sidebar-btn::before { display: none; }
-    .sidebar-btn.active {
-        background: var(--rinui-accent);
-        color: var(--rinui-on-accent);
-    }
-    .sidebar-spacer, .sidebar-version { display: none; }
-    .rinui-content { max-height: none; overflow: visible; padding-right: 0; }
-    .status-indicator .status-label { display: none; }
-    .rinui-hero { min-height: 200px; }
+.music-panel:not(.open) { visibility: hidden; }
+@media (max-width: 940px) {
+    .rinui-layout { width: 93%; }
+    .blog-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .rinui-sidebar { gap: 19px; }
+    .topbar-right { gap: 7px; }
+    .hero-text { padding-left: 4%; }
+    .bg-layer { left: 22%; }
+    .bio { font-size: 15px; }
 }
+@media (max-width: 780px) {
+    .rinui-topbar { flex-wrap: wrap; padding: 12px 0; row-gap: 5px; }
+    .rinui-sidebar { order: 3; width: 100%; justify-content: space-around; }
+    .sidebar-btn { font-size: 14px; padding: 9px 0; }
+    .rinui-content { scroll-margin-top: 122px; }
+    .music-panel { top: 60px; }
+    .topbar-title { font-size: 20px; }
+    .topbar-logo { width: 33px; height: 33px; }
+    .rinui-hero { min-height: 275px; }
+    .bg-layer { left: 31%; }
+    .hero-text h1 { font-size: 32px; }
+    .blog-list { gap: 28px 16px; }
+    .panel-title { font-size: 23px; }
+    .search-bar { width: 185px; }
+    .hero-links > * { height: 38px; padding: 0 14px; font-size: 13px; }
+}
+@media (max-width: 620px) {
+    .rinui-layout { width: calc(100% - 32px); }
+    .topbar-left { gap: 7px; }
+    .topbar-right { gap: 4px; }
+    .topbar-right .auth-pill { width: 36px; padding: 0; }
+    .topbar-right .auth-pill-label { display: none; }
+    .rinui-hero { min-height: 0; padding-top: 51%; border-radius: 17px; }
+    .bg-layer {
+        inset: 0 0 auto;
+        aspect-ratio: 1.52;
+        mask-image: linear-gradient(#000 47%, transparent 85%);
+        background-position: center 30%;
+    }
+    .hero-text { padding: 0 6% 24px; }
+    .hero-title { font-size: 12px; }
+    .hero-text h1 { margin: 8px 0 6px; font-size: clamp(26px, 8vw, 38px); }
+    .bio { font-size: 14px; }
+    .hero-links { margin-top: 16px; gap: 9px; }
+    .art-controls { inset: 10px 10px auto auto; }
+    .art-controls button { height: 31px; width: 31px; }
+    .rinui-main { margin-top: 27px; }
+    .panel-header { gap: 6px; margin-bottom: 16px; }
+    .panel-title { font-size: 20px; white-space: nowrap; gap: 6px; }
+    .post-count { font-size: 12px; padding: 2px 6px; }
+    .search-bar { width: 38%; padding: 0 8px; gap: 3px; height: 36px; }
+    .search-bar input { font-size: 16px; }
+    .search-bar input::placeholder { font-size: 13px; }
+    .filter-toggle { padding: 0 9px; height: 36px; gap: 4px; }
+    .filter-toggle span:first-of-type { display: none; }
+    .blog-list { grid-template-columns: minmax(0,1fr); }
 
-@media (max-width: 560px) {
-    .rinui-layout { padding: 0 10px; }
-    .rinui-topbar { margin-top: 8px; padding: 8px 14px; border-radius: var(--rinui-radius-m); }
-    .content-panel { padding: 18px 16px; border-radius: var(--rinui-radius-m); }
-    .rinui-hero { min-height: 150px; }
-    .hero-title { font-size: 26px; padding: 0 14px; }
-    .hero-subtitle { margin-top: 12px; font-size: 12px; letter-spacing: 2px; }
-    .sidebar-btn { padding: 6px 9px; font-size: 12px; gap: 7px; }
-    .blog-card { padding: 16px; border-radius: var(--rinui-radius-m); }
-    .blog-images-grid { grid-template-columns: 1fr 1fr; }
-    .modal-content { border-radius: 18px; }
+    .music-panel { right: 12px; max-height: calc(100dvh - 90px); }
     .toast-container { right: 10px; left: 10px; align-items: stretch; }
     .toast-item { max-width: none; }
-    .rinui-statusbar { justify-content: center; text-align: center; }
-    .music-fab { right: 12px; bottom: 84px; }
-    .music-panel { right: 12px; bottom: 142px; }
+    .rinui-statusbar { justify-content: center; }
+    .statusbar-item { justify-content: center; }
 }
-
-@media (max-width: 480px) {
-    .topbar-title { display: none; }
+@media (max-width: 380px) {
+    .topbar-title { font-size: 17px; }
+    .topbar-left { gap: 4px; }
+    .topbar-right { gap: 2px; }
+    .topbar-right .lang-switch { padding: 0 5px; }
+    .panel-title { font-size: 18px; }
+    .post-count { display: none; }
 }

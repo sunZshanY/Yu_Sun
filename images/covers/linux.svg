@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#47193e"/><stop offset="1" stop-color="#c74329"/></linearGradient>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.3" fill="white" opacity=".42"/></pattern>
+  </defs>
+  <rect width="600" height="310" fill="url(#bg)"/>
+  <rect width="600" height="310" fill="url(#grid)"/>
+  <g transform="translate(300 155) rotate(-25)">
+    <circle r="77" fill="none" stroke="#fff" stroke-width="30"/>
+    <g id="dot"><path stroke="#97283b" stroke-width="10" d="M0-113V-38"/><circle cy="-91" r="24" fill="#fff" stroke="#97283b" stroke-width="8"/></g>
+    <use href="#dot" transform="rotate(120)"/><use href="#dot" transform="rotate(240)"/>
+  </g>
+</svg>
