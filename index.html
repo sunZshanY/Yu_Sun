@@ -25,7 +25,7 @@
     <main class="stage">
       <div class="center">
         <img src="images/misaka.jpg" width="64" height="64" alt="" />
-        <h1 class="title">Hello <span>My name is <strong>Yu Sun</strong></span></h1>
+        <h1 class="title" data-typewriter="intro"><b>Hello </b><span>My name is <strong>Yu Sun</strong></span></h1>
         <a class="hint" href="home.html"><span data-i18n="splash.hint">点击屏幕进入</span> →</a>
       </div>
     </main>
@@ -52,10 +52,15 @@
       </p>
     </div>
 
+    <script src="js/typewriter.js"></script>
     <script>
       (function () {
         "use strict";
-        var AUTO_ENTER_MS = 1700;
+        var wallpaper = new Image();
+        wallpaper.onload = function () {
+          document.body.style.setProperty("--splash-art", 'url("' + wallpaper.src + '")');
+        };
+        wallpaper.src = "/api/bg?_t=" + Date.now();
         var entered = false;
         function enter() {
           if (entered) return;
@@ -72,8 +77,11 @@
             enter();
           }
         });
-        var timer = setTimeout(enter, AUTO_ENTER_MS);
-        document.addEventListener("focusin", function () { clearTimeout(timer); });
+        var focused = false;
+        document.addEventListener("focusin", function () { focused = true; });
+        document.addEventListener("intro:complete", function () {
+          if (!focused) enter();
+        });
       })();
     </script>
   </body>

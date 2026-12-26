@@ -77,3 +77,20 @@
 @media (max-width: 480px) {
     .lang-switch { padding: 0 10px; }
 }
+
+/* The invisible suffix reserves the exact width of each line. */
+.type-rest { visibility: hidden; }
+.type-caret { position: relative; }
+.type-caret::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: .12em;
+    height: 1em;
+    width: .065em;
+    min-width: 2px;
+    background: var(--rinui-accent, #0965c5);
+    border-radius: 2px;
+    animation: caret-pulse .85s steps(2, jump-none) infinite;
+}
+@keyframes caret-pulse { 50% { opacity: 0; } }

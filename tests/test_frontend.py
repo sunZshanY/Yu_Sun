@@ -391,6 +391,54 @@ class FrontendTests(unittest.TestCase):
         self.page.locator('[data-tag=""]').click()
         expect(self.page.locator(".blog-card-title")).to_have_text("Next post")
 
+    def test_typing_delete_and_replay(self):
+        self.page.clock.install()
+        self.goto("index.html")
+        def length():
+            return self.page.locator("h1").evaluate("""el => {
+                const copy = el.cloneNode(true);
+                copy.querySelectorAll('.type-rest, svg').forEach(n => n.remove());
+                return copy.textContent.trim().length;
+            }""")
+        self.page.clock.run_for(600)
+        partial = length()
+        self.page.clock.run_for(1350)
+        full = length()
+        self.assertGreater(partial, 0)
+        self.assertGreater(full, partial)
+        self.page.clock.run_for(1050)
+        self.assertLess(length(), full)
+        self.page.clock.run_for(900)
+        expect(self.page.locator(".rinui-topbar")).to_be_visible()
+        samples = []
+        for _ in range(28):
+            self.page.clock.run_for(250)
+            samples.append(length())
+        full = len("Hi, 我是Yu Sun")
+        self.assertIn(full, samples)
+        after_first = samples[samples.index(full) + 1:]
+        self.assertLess(min(after_first), full // 2)
+        self.assertIn(full, after_first[after_first.index(min(after_first)) + 1:])
+
+    def test_api_wallpaper_updates_on_load_click_and_timer(self):
+        requests = []
+        def wallpaper(route):
+            requests.append(route.request.url)
+            route.fulfill(path=ROOT / "images/covers/summer.webp")
+        self.context.route("**/api/bg?*", wallpaper)
+        self.page.clock.install()
+        self.goto()
+        expect(self.page.locator("#apiStatusDot")).to_have_class("status-dot connected")
+        self.assertEqual(len(requests), 1)
+        self.page.locator("#nextArt").click()
+        expect(self.page.locator("#nextArt")).to_be_enabled()
+        self.assertEqual(len(requests), 2)
+        self.page.locator("#prevArt").click()
+        expect(self.page.locator("#bgLayer img")).to_have_attribute("src", requests[0].removeprefix(self.origin))
+        self.page.clock.fast_forward(61000)
+        expect(self.page.locator("#nextArt")).to_be_enabled()
+        self.assertEqual(len(requests), 3)
+
     def test_splash_screen_shows_greeting_and_enters_home(self):
         self.goto("index.html")
         expect(self.page.locator(".title")).to_have_text("Hello My name is Yu Sun")

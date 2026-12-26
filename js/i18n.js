@@ -52,7 +52,7 @@
         'hero.subtitle': 'My name is <strong>Yu Sun</strong>',
         'hero.bio': 'Code, maimai, and everyday life.',
         'hero.prev': 'Previous wallpaper',
-        'hero.next': 'Next wallpaper',
+        'hero.next': 'Refresh Shizuku wallpaper',
         'blog.filters': 'Filter',
         'wallpaper.names.summer': 'Miku.png',
 

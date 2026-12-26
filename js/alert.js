@@ -109,7 +109,7 @@
     // ========== 背景 (雫API) ==========
     var FALLBACK_BG = ['images/初音未来.png','images/149550853_p0.png','images/哥伦比亚.jpg','images/我推的孩子.jpg','images/火花.jpg','images/庄方宜.jpg'];
     var _fallbackIdx = 0;  // 本地轮播指针
-    var artRequest = 0;
+    var previousArt = [];
 
     function _setApiStatus(state) {
         if (!E.apiDot || !E.apiLabel) return;
@@ -131,65 +131,86 @@
         }
     }
 
-    function _setBg(src, fromApi) {
+    function _setBg(src, image, back) {
+        if (!back && g_currentBgSrc && src !== g_currentBgSrc) {
+            previousArt.push({src: g_currentBgSrc, image: E.bgLayer.firstElementChild});
+            if (previousArt.length > 3) previousArt.shift();
+        }
         g_currentBgSrc = src;
-        g_currentBgIsApi = fromApi;
-        var display = src === FALLBACK_BG[0] ? 'images/covers/summer.webp' : src;
-        E.bgLayer.style.backgroundImage = 'url("' + display + '")';
+        g_currentBgIsApi = !!image;
+        if (image) E.bgLayer.replaceChildren(image);
+        else E.bgLayer.replaceChildren();
+        const local = src === FALLBACK_BG[0] ? 'images/covers/summer.webp' :
+            src === FALLBACK_BG[1] ? 'images/covers/hello.webp' : src;
+        E.bgLayer.style.backgroundImage = image ? 'none' : 'url("' + local + '")';
+        if (!image) {
+            _fallbackIdx = FALLBACK_BG.indexOf(src);
+            try { sessionStorage.setItem('last-local-art', String(_fallbackIdx)); } catch (error) {}
+        }
+        _setApiStatus(image ? 'online' : 'fallback');
         _updateWallpaperInfo();
     }
 
-    function _stepArt(delta) {
-        artRequest++;
-        clearInterval(bgLooper);
-        _fallbackIdx = (_fallbackIdx + delta + FALLBACK_BG.length) % FALLBACK_BG.length;
-        _setBg(FALLBACK_BG[_fallbackIdx], false);
-        _setApiStatus('fallback');
-    }
-
     function _tryApiBg() {
-        return new Promise(function(ok) {
-            var img = new Image();
-            var done = false;
-            var bomb = setTimeout(function(){
-                if (!done) { done = true; ok(null); }
-            }, API_TIMEOUT);
-            img.onload = function() {
-                if (!done) {
-                    done = true;
-                    clearTimeout(bomb);
-                    ok(img.currentSrc || img.src);
-                }
-            };
-            img.onerror = function() {
-                if (!done) { done = true; clearTimeout(bomb); ok(null); }
-            };
+        return new Promise(function (resolve) {
+            const img = new Image();
+            img.alt = '';
+            const timer = setTimeout(function () { finish(null); }, API_TIMEOUT);
+            function finish(result) {
+                clearTimeout(timer);
+                img.onload = img.onerror = null;
+                resolve(result);
+            }
+            img.onload = function () { finish(img); };
+            img.onerror = function () { finish(null); };
             img.src = IMG_API_WIDE + '?_t=' + Date.now();
         });
     }
 
-    async function _paintBg() {
-        if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var request = ++artRequest;
-        var src = await _tryApiBg();
-        if (request !== artRequest) return;
-        if (src) {
-            _setBg(src, true);
-            _setApiStatus('online');
+    function _scheduleArt() {
+        clearInterval(bgLooper);
+        bgLooper = setInterval(function () {
+            if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) _refreshArt();
+        }, BG_TICK);
+    }
+
+    async function _refreshArt(initial) {
+        const next = $('#nextArt');
+        if (next.disabled) return;
+        next.disabled = $('#prevArt').disabled = true;
+        next.setAttribute('aria-busy', 'true');
+        _setApiStatus('checking');
+        const image = await _tryApiBg();
+        if (image) {
+            _setBg(image.src, image);
         } else {
-            _fallbackIdx = (_fallbackIdx + 1) % FALLBACK_BG.length;
-            _setBg(FALLBACK_BG[_fallbackIdx], false);
-            _setApiStatus('fallback');
+            if (!initial) _fallbackIdx = (_fallbackIdx + 1) % FALLBACK_BG.length;
+            _setBg(FALLBACK_BG[_fallbackIdx], null);
         }
+        next.disabled = $('#prevArt').disabled = false;
+        next.removeAttribute('aria-busy');
+        _scheduleArt();
     }
 
     function _startBgLoop() {
-        _setBg(FALLBACK_BG[0], false);
-        _setApiStatus('fallback');
-        $('#prevArt').addEventListener('click', function () { _stepArt(-1); });
-        $('#nextArt').addEventListener('click', function () { _stepArt(1); });
+        try {
+            const last = Number(sessionStorage.getItem('last-local-art') || -1);
+            if (Number.isInteger(last) && last >= 0) _fallbackIdx = (last + 1) % FALLBACK_BG.length;
+        } catch (error) {}
+        _setBg(FALLBACK_BG[_fallbackIdx], null);
+        $('#prevArt').addEventListener('click', function () {
+            const last = previousArt.pop();
+            if (last) {
+                _setBg(last.src, last.image, true);
+            } else {
+                _fallbackIdx = (_fallbackIdx + FALLBACK_BG.length - 1) % FALLBACK_BG.length;
+                _setBg(FALLBACK_BG[_fallbackIdx], null);
+            }
+            _scheduleArt();
+        });
+        $('#nextArt').addEventListener('click', function () { _refreshArt(); });
         $('#viewArt').addEventListener('click', window.openCurrentWallpaper);
-        bgLooper = setInterval(_paintBg, BG_TICK);
+        _refreshArt(true);
     }
 
     // ========== 壁纸信息展示 ==========
@@ -216,7 +237,7 @@
         if (g_currentBgSrc) {
             var label = g_currentBgIsApi ? T('wallpaper.api', '雫API') : T('wallpaper.local', '本地壁纸');
             var fileName = _wallpaperDisplayName(g_currentBgSrc);
-            infoEl.textContent = label + ' | ' + fileName;
+            infoEl.textContent = g_currentBgIsApi ? label : label + ' | ' + fileName;
             infoEl.title = g_currentBgSrc;
         } else {
             infoEl.textContent = T('wallpaper.waiting', '等待加载...');

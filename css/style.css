@@ -984,3 +984,9 @@ a.intro-contact-item:hover { border-color: var(--rinui-accent-line); background:
     .panel-title { font-size: 18px; }
     .post-count { display: none; }
 }
+
+.bg-layer > img { width: 100%; height: 100%; object-fit: cover; object-position: center 44%; }
+.art-controls button:disabled { cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+    #nextArt[aria-busy] svg { animation: musicSpin 1s linear infinite; }
+}
