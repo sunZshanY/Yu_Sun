@@ -125,3 +125,7 @@ patch(cover,'text-5xl/[1.2]">{siteConfig?.alternate}', 'text-lg tracking-widest"
 patch(cover,'{siteConfig?.title}', '{locale === "en" ? "Hi, I’m Yu Sun" : "Hi, 我是 Yu Sun"}');
 patch(cover,'{siteConfig?.subtitle}', '{locale === "en" ? "Code, maimai, and everyday life." : siteConfig?.subtitle}');
 patch(cover,'mt-3 text-5xl/[1.2] font-bold tracking-widest','mt-3 text-5xl/[1.2] font-bold tracking-wide text-center tablet:text-3xl');
+
+// Leave the header space empty until the owner supplies the new logo.
+patch('src/components/layout/Header.astro','<div class="header-capsule"',
+  '<style is:global>#site-header .site-logo, #site-header .logo-text { visibility: hidden; }</style>\n    <div class="header-capsule"');
