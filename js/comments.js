@@ -8,12 +8,23 @@
 (function () {
     'use strict';
 
+    // Astro replaces the article DOM during navigation.
+    document.addEventListener('astro:page-load', mountOmiComments);
+    mountOmiComments();
+
+})();
+
+function mountOmiComments() {
+    'use strict';
+
     function T(key, fallback) {
         return window.OmiI18n ? window.OmiI18n.t(key, fallback) : fallback;
     }
 
     var section = document.getElementById('comments');
-    if (!section) return;
+    if (!section || section.dataset.mounted) return;
+    section.dataset.mounted = 'true';
+    var unsubscribe;
 
     var countEl = document.getElementById('commentsCount');
     var accountEl = document.getElementById('commentsAccount');
@@ -444,7 +455,7 @@
         state.user = snapshot.user;
         state.authLoading = snapshot.loading;
         renderAuth();
-        window.OmiAuth.onChange(function (next) {
+        unsubscribe = window.OmiAuth.onChange(function (next) {
             state.user = next.user;
             state.authLoading = next.loading;
             if (next.user) state.authNotice = '';
@@ -490,6 +501,14 @@
         loadComments();
     }
 
+    if (section.dataset.postId) {
+        init({ id: Number(section.dataset.postId) });
+        document.addEventListener('astro:before-swap', function () {
+            if (unsubscribe) unsubscribe();
+        }, { once: true });
+        return;
+    }
+
     document.addEventListener('omi:article-loaded', function (event) {
         var post = event.detail && event.detail.post;
         init(post);
@@ -512,4 +531,4 @@
             init({ id: id });
         }
     });
-})();
+}

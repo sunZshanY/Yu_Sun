@@ -623,6 +623,12 @@
         ready = loadAuth();
     }
 
+    document.addEventListener('omi:auth-slot', renderButtons);
+    document.addEventListener('astro:page-load', function () {
+        if (modal && !modal.isConnected) modal = null;
+        renderButtons();
+    });
+
     window.OmiAuth = {
         getState: snapshot,
         getUser: function () { return state.user; },

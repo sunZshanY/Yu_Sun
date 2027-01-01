@@ -1,8 +1,14 @@
 # Yu Sun 的小博客
 
+主站使用 [Astro Koharu 7.9.1](https://github.com/cosZone/astro-koharu/tree/be6ae845e8114d5f08f98046fee6870b74550215)。2026-12-27 由 Yu Sun 站点适配，主题及其改动采用 [AGPL-3.0](koharu/LICENSE)。站点文章沿用原有 CC BY-NC-SA 4.0 许可。主题配置、内容转换、导航、封面、登录和评论接入见 [koharu/prepare.mjs](koharu/prepare.mjs)。
+
+使用 Node 24、pnpm 10.28.2、Git 和 rsync，在仓库根目录运行 `bash koharu/build.sh`，然后用 `npx wrangler pages dev dist` 预览。脚本在临时目录获取指定版本，使用锁定的依赖生成网站并同步到专用输出目录 `dist/`。推送 main 自动构建和部署，Cloudflare Functions 仍在根目录。修改文章请更新 `data/posts.json` 和 `data/posts-en.json`，保留原 ID 以关联评论。新首页在 `/`，旧的 `/home` 跳转到首页，`/classic` 保留原版，`/read?post=1` 等旧链接仍可用。
+
+## 经典版说明
+
 原生 HTML、CSS、JavaScript 构建的个人博客，无需前端构建步骤。v6.0 起以 Mizuki（Material Design 3 博客主题）为**设计参考**（仅借鉴视觉语言，代码全部原创，未复制模板源码）进行了全面重构：OKLCH 色相驱动设计令牌、16px 大圆角卡片、悬浮毛玻璃顶栏、MD3 侧栏导航指示条、横幅 Hero、柔和层级阴影与入场动画。v6.1 新增：博客标签筛选、右侧悬浮音乐播放器，并移除全站表情符号。v6.2 新增：**开屏画面**（`index.html` 作为站点入口），主站移至 `home.html`。v6.3 新增：**文章评论区 + GitHub 登录 + Cloudflare D1 评论数据库**，移除首页 Discussion 面板。v6.4 新增：**右上角胶囊登录按钮 + 原生用户名/密码注册登录**（GitHub OAuth 仍保留）。
 
-## 页面入口
+## 经典版页面入口
 
 - `index.html` — **开屏画面**：全屏壁纸轮播，中央标题「Hello Yu Sun I'm OK」，底部小字「欢迎来到我的网页」。点击屏幕、按 Enter/空格或等待 3.2 秒自动进入主站。
 - `home.html` — 主站（博客、项目、技术栈、友链、关于）。
@@ -152,7 +158,7 @@ npx wrangler pages dev . --d1 COMMENT_DB
 
 ## Cloudflare Pages 部署配置
 
-仓库已接入 GitHub Actions（`.github/workflows/deploy.yml`）：push 到 `main` 会自动执行 `npx wrangler pages deploy . --project-name omiasun --branch main`，把整个仓库直接部署到本项目（需要在仓库 Secrets 里配置 `CLOUDFLARE_API_TOKEN`）。本地手动部署仍然可用同一条 wrangler 命令，两者互不冲突。
+仓库已接入 GitHub Actions（`.github/workflows/deploy.yml`）：push 到 `main` 会自动执行 `npx wrangler pages deploy dist --project-name omiasun --branch main`，把构建产物部署到本项目（需要在仓库 Secrets 里配置 `CLOUDFLARE_API_TOKEN`）。本地手动部署仍然可用同一条 wrangler 命令，两者互不冲突。
 
 `functions/` 提供文章、壁纸、访客与评论 API。线上至少要绑定 D1，否则评论与登录不可用；其余按需配置：
 

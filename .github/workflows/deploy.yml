@@ -18,9 +18,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Build Astro Koharu
+        run: bash koharu/build.sh
+
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 252ae7812545be783b371bc14264a7e7
-          command: pages deploy . --project-name=omiasun --branch=main --commit-dirty=true
+          command: pages deploy dist --project-name=omiasun --branch=main --commit-dirty=true
