@@ -102,7 +102,7 @@ for (const post of siteData('posts').posts) {
 function page(name,title,body) {
   write('src/pages/'+name+'.md','---\nlayout: ../layouts/PageLayout.astro\ntitle: '+title+'\ncoverTitle: '+title+'\n---\n\n'+body+'\n');
 }
-page('about','关于我','Hello大家好，我是 **Yu Sun**，一名写代码的中职生。喜欢玩舞萌 DX、看乐队番和 ACGN文化。\n\n[GitHub]('+github+') · [友链申请](/explanation/friend_line.html) · [更多个人资料](/classic)');
+page('about','关于我','Hello大家好，我是 **Yu Sun**，一名写代码的中职生。喜欢玩舞萌 DX、看乐队番和 ACGN文化。\n\n[GitHub]('+github+') · [更多个人资料](/classic)');
 const projects = [
   ['todo-cli','用 C 编写的命令行待办事项工具。'],
   ['chargebuddy-help','手机电量不足时，自动寻找附近的充电宝。'],
