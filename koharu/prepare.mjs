@@ -20,17 +20,30 @@ function patch(path, before, after) {
   write(path, source.replace(before, () => after));
 }
 const config = yaml.parse(read('config/site.yaml'));
+// The pinned theme ships Twitter as a commented example. Leave the URL to the site settings below.
+config.social.twitter ??= { icon: 'ri:twitter-x-fill' };
+
+// Mount the theme's localized Friends pages under the site's custom route.
+write('src/pages/friend-line.astro', read('src/pages/friends.astro'));
+write('src/pages/[lang]/friend-line.astro', read('src/pages/[lang]/friends.astro').replace('../friends.astro', '../friend-line.astro'));
+write('src/components/friends/FriendsContent.astro', fromSite('koharu/FriendsContent.astro'));
+// Remix Icon has no "ri:friends" glyph. Resolve the alias for both navigation menus.
+patch('src/constants/site-config.ts', 'yamlConfig.navigation ?? DEFAULT_ROUTERS',
+  `(yamlConfig.navigation ?? DEFAULT_ROUTERS).map(item => item.icon === 'ri:friends'
+    ? { ...item, icon: 'ri:links-line', nameKey: 'nav.friends' as const } : item)`);
+
 const github = 'https://github.com/sunZshanY';
 const source = github + '/Yu_Sun';
 Object.assign(config.site, {
-  title: 'Yu Sun 的小博客', alternate: 'Yu Sun', name: 'Yu Sun', author: 'Yu Sun',
-  subtitle: '写代码，玩舞萌，记录我的日常。', description: '编程 · 舞萌 DX · ACGN',
+  title: 'Yu Sun 的博客网', alternate: 'Yu Sun', name: 'Yu Sun', author: 'Yu Sun',
+  subtitle: '写代码，打舞萌，记录日常。', description: '编程 · 舞萌 DX · ACGN',
   url: 'https://omiasun.pages.dev', startYear: 2026, keywords: ['Yu Sun','Omia','舞萌','编程'],
   showLogo: true, avatar: '/images/misaka.jpg', defaultOgImage: '/images/covers/summer.webp'
 });
 config.i18n.locales = config.i18n.locales.slice(0,2);
-config.social.github.url = github;
+config.social.github.url = "https://github.com/sunZshanY";
 config.social.email.url = 'mailto:15157706990shanyu@gmail.com';
+config.social.twitter.url="https://x.com/MikotoSun128376";
 const nav = (name, path, icon, nameKey) => ({name,path,icon,nameKey});
 Object.assign(config,{
   featuredSeries: [], featuredCategories: [], announcements: [],
@@ -39,6 +52,7 @@ Object.assign(config,{
     nav('首页','/','ri:home-heart-fill','nav.home'),
     config.navigation.find(n=>n.nameKey==='nav.posts'),
     nav('项目','/projects','ri:code-box-line'),
+    nav('友链','/friend-line','ri:friends'),
     nav('歌单','/music','ri:music-2-line'),
     nav('关于我','/about','ri:user-heart-line','nav.about')
   ],
@@ -88,7 +102,7 @@ for (const post of siteData('posts').posts) {
 function page(name,title,body) {
   write('src/pages/'+name+'.md','---\nlayout: ../layouts/PageLayout.astro\ntitle: '+title+'\ncoverTitle: '+title+'\n---\n\n'+body+'\n');
 }
-page('about','关于我','你好，我是 **Yu Sun**，一个写代码的中职生。喜欢舞萌 DX、乐队番和 ACGN。\n\n[GitHub]('+github+') · [友链申请](/explanation/friend_line.html) · [更多个人资料](/classic)');
+page('about','关于我','Hello大家好，我是 **Yu Sun**，一名写代码的中职生。喜欢玩舞萌 DX、看乐队番和 ACGN文化。\n\n[GitHub]('+github+') · [友链申请](/explanation/friend_line.html) · [更多个人资料](/classic)');
 const projects = [
   ['todo-cli','用 C 编写的命令行待办事项工具。'],
   ['chargebuddy-help','手机电量不足时，自动寻找附近的充电宝。'],

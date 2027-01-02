@@ -1,0 +1,80 @@
+---
+import FriendsGrid from '@components/friends/FriendsGrid.astro';
+import { friendsData } from '@constants/friends-config';
+import { siteConfig, socialConfig } from '@constants/site-config';
+import { Icon } from 'astro-icon/components';
+import { defaultLocale, t } from '@/i18n';
+
+interface Props { locale?: string }
+const { locale = defaultLocale } = Astro.props;
+const en = locale === 'en';
+const site = siteConfig.site;
+const avatar = new URL(siteConfig.avatar, site).href;
+const subject = en ? 'Friend Link Application' : '友链添加';
+const body = en ? 'Website URL: \nAvatar URL: ' : '网站地址：\n头像链接：';
+const mail = socialConfig.email.url + '?' + new URLSearchParams({ subject, body }).toString().replaceAll('+', '%20');
+const info = [
+  [t(locale, 'friends.siteUrl'), site],
+  [t(locale, 'friends.avatarUrl'), avatar],
+];
+---
+
+<div class="index-surface shadow-box flex flex-col gap-8">
+  {friendsData.length > 0 && <FriendsGrid locale={locale} />}
+  <section class="flex flex-col gap-4">
+    <h2 class="text-2xl font-bold">{t(locale, 'friends.applyTitle')}</h2>
+    <p class="text-muted-foreground leading-7">
+      {en
+        ? 'Please read the guidelines, then email your website and avatar URLs. Reviews usually take 2–3 days.'
+        : '欢迎交换友链！请先阅读申请说明，再把你的网站地址和头像链接发到我的邮箱。审核通常需要 2～3 天。'}
+    </p>
+    <div class="flex flex-wrap items-center gap-5">
+      <a href={mail} class="flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-background text-sm font-semibold">
+        <Icon name="ri:mail-send-line" class="size-4" />{en ? 'Apply by email' : '邮件申请'}
+      </a>
+      <a href="/explanation/friend_line.html" data-astro-reload class="flex items-center gap-1 text-sm font-medium hover:text-primary">
+        {en ? 'Read guidelines' : '申请说明'}<Icon name="ri:arrow-right-up-line" class="size-4" />
+      </a>
+    </div>
+  </section>
+  <section class="rounded-2xl bg-muted/60 p-5">
+    <div class="flex items-center gap-3 mb-4">
+      <img src={siteConfig.avatar} width="46" height="46" alt="" class="size-12 rounded-full object-cover" />
+      <div>
+        <h2 class="font-bold">{siteConfig.title}</h2>
+        <p class="text-sm text-muted-foreground">{siteConfig.subtitle}</p>
+      </div>
+    </div>
+    <dl class="grid gap-3">
+      {info.map(([label, url]) => (
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <dt class="text-muted-foreground min-w-20">{label}</dt>
+          <dd class="min-w-0 grow basis-64 flex items-center gap-2 justify-between">
+            <a href={url} target="_blank" rel="noopener noreferrer" class="break-all hover:text-primary">{url}</a>
+            <button type="button" class="shrink-0 cursor-pointer rounded-lg p-2 hover:bg-background"
+              data-friend-copy={url} data-copied={t(locale, 'common.copied')} data-failed={t(locale, 'common.copyFailed')}
+              aria-label={t(locale, 'common.copy') + ' ' + label}>
+              <Icon name="ri:file-copy-line" class="size-4" />
+            </button>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p role="status" class="text-sm text-muted-foreground"></p>
+  </section>
+</div>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('[data-friend-copy]');
+    const status = button?.closest('section')?.querySelector('[role="status"]');
+    if (!button || !status) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.friendCopy!);
+      status.textContent = button.dataset.copied!;
+    } catch {
+      status.textContent = button.dataset.failed!;
+    }
+  });
+</script>
