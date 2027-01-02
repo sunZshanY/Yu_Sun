@@ -26,7 +26,7 @@ Object.assign(config.site, {
   title: 'Yu Sun 的小博客', alternate: 'Yu Sun', name: 'Yu Sun', author: 'Yu Sun',
   subtitle: '写代码，玩舞萌，记录我的日常。', description: '编程 · 舞萌 DX · ACGN',
   url: 'https://omiasun.pages.dev', startYear: 2026, keywords: ['Yu Sun','Omia','舞萌','编程'],
-  avatar: '/images/misaka.jpg', defaultOgImage: '/images/covers/summer.webp'
+  showLogo: true, avatar: '/images/misaka.jpg', defaultOgImage: '/images/covers/summer.webp'
 });
 config.i18n.locales = config.i18n.locales.slice(0,2);
 config.social.github.url = github;
@@ -126,6 +126,11 @@ patch(cover,'{siteConfig?.title}', '{locale === "en" ? "Hi, I’m Yu Sun" : "Hi,
 patch(cover,'{siteConfig?.subtitle}', '{locale === "en" ? "Code, maimai, and everyday life." : siteConfig?.subtitle}');
 patch(cover,'mt-3 text-5xl/[1.2] font-bold tracking-widest','mt-3 text-5xl/[1.2] font-bold tracking-wide text-center tablet:text-3xl');
 
-// Leave the header space empty until the owner supplies the new logo.
-patch('src/components/layout/Header.astro','<div class="header-capsule"',
-  '<style is:global>#site-header .site-logo, #site-header .logo-text { visibility: hidden; }</style>\n    <div class="header-capsule"');
+// Use the supplied transparent mark at 44px high, or 36px beside the mobile menu.
+const header = 'src/components/layout/Header.astro';
+patch(header, "import logoSrc from '@assets/svg/logo.svg?url';", "const logoSrc = '/images/yu-sun-logo.webp';");
+patch(header, 'tablet:grid-cols-[minmax(3rem,1fr)_auto_1fr]', 'tablet:grid-cols-[3rem_auto_1fr]');
+patch(header, 'class="h-8 w-auto" width="448" height="153"', 'class="h-11 w-auto" width="292" height="192"');
+patch(header, 'class="h-8 w-auto" width="448" height="153"', 'class="h-9 w-auto" width="292" height="192"');
+patch('src/components/layout/MobilePostHeader/index.tsx',
+  'className="h-8 w-auto" width={448} height={153}', 'className="h-9 w-auto" width={292} height={192}');
