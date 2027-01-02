@@ -38,7 +38,7 @@ Object.assign(config.site, {
   title: 'Yu Sun 的博客网', alternate: 'Yu Sun', name: 'Yu Sun', author: 'Yu Sun',
   subtitle: '写代码，打舞萌，记录日常。', description: '编程 · 舞萌 DX · ACGN',
   url: 'https://omiasun.pages.dev', startYear: 2026, keywords: ['Yu Sun','Omia','舞萌','编程'],
-  showLogo: true, avatar: '/images/misaka.jpg', defaultOgImage: '/images/covers/summer.webp'
+  showLogo: true, avatar: '/images/maomao.jpg', defaultOgImage: '/images/covers/summer.webp'
 });
 config.i18n.locales = config.i18n.locales.slice(0,2);
 config.social.github.url = "https://github.com/sunZshanY";
@@ -73,7 +73,7 @@ write('public/_redirects','/home / 302\n');
 cpSync(resolve(root,'koharu/LICENSE'),'public/koharu-license.txt');
 for (const width of [800,1200,1600,1920])
   await sharp('public/images/covers/summer.webp').resize(width).webp({quality:88}).toFile('public/img/site_header_'+width+'.webp');
-patch('src/layouts/HeadMeta.astro','type="image/svg+xml" href="/favicon.ico"','type="image/jpeg" href="/images/misaka.jpg"');
+patch('src/layouts/HeadMeta.astro','type="image/svg+xml" href="/favicon.ico"','type="image/jpeg" href="/images/maomao.jpg"');
 patch('src/components/layout/Footer.astro','<!-- Site Stats -->',
   '<div class="text-sm text-muted-foreground"><a href="'+source+'">本站源码</a> · <a href="/koharu-license.txt">AGPL-3.0</a> · <a href="/classic" data-astro-reload>经典版</a></div>');
 
