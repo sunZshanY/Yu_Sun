@@ -13,12 +13,19 @@ export async function onRequestGet(context) {
   const key = (env && env.SHIZUKU_API_KEY) || '';
 
   try {
-    const res = await fetch(UPSTREAM + encodeURIComponent(key), { redirect: 'manual' });
+    // Each request picks a new wallpaper. Only the final CDN image can be reused.
+    const res = await fetch(UPSTREAM + encodeURIComponent(key), {
+      redirect: 'manual',
+      cache: 'no-store'
+    });
 
     // 上游返回 3xx → 直接 302 到不带密钥的 CDN 图床地址
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get('Location');
-      if (loc) return Response.redirect(loc, 302);
+      if (loc) return new Response(null, {
+        status: 302,
+        headers: { Location: new URL(loc).href, 'Cache-Control': 'no-store' }
+      });
     }
 
     // 上游直接返回图片 → 原样透传
@@ -27,7 +34,7 @@ export async function onRequestGet(context) {
         status: res.status,
         headers: {
           'Content-Type': res.headers.get('Content-Type') || 'image/jpeg',
-          'Cache-Control': 'public, max-age=3600'
+          'Cache-Control': 'no-store'
         }
       });
     }

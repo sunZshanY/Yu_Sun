@@ -27,11 +27,13 @@ class StaticHandler(SimpleHTTPRequestHandler):
         pass
 
 
-class FrontendTests(unittest.TestCase):
+class BrowserTests(unittest.TestCase):
+    site_root = ROOT
+
     @classmethod
     def setUpClass(cls):
         cls.server = ThreadingHTTPServer(
-            ("127.0.0.1", 0), functools.partial(StaticHandler, directory=str(ROOT)))
+            ("127.0.0.1", 0), functools.partial(StaticHandler, directory=str(cls.site_root)))
         cls.server_thread = Thread(target=cls.server.serve_forever, daemon=True)
         cls.server_thread.start()
         cls.origin = "http://127.0.0.1:" + str(cls.server.server_port)
@@ -66,6 +68,51 @@ class FrontendTests(unittest.TestCase):
     def goto(self, path="home.html"):
         self.page.goto(self.origin + "/" + path, wait_until="domcontentloaded")
 
+
+@unittest.skipUnless((ROOT / "dist/index.html").exists(), "Build Koharu first")
+class KoharuTests(BrowserTests):
+    site_root = ROOT / "dist"
+
+    def test_wallpaper_on_load_click_and_timer(self):
+        requests = []
+
+        def wallpaper(route):
+            requests.append(route.request.url)
+            file = "hello.webp" if len(requests) % 2 else "desk.webp"
+            route.fulfill(path=ROOT / "images/covers" / file)
+
+        self.context.route("**/api/bg?*", wallpaper)
+        self.page.clock.install()
+        self.goto("")
+        button = self.page.get_by_role("button", name="刷新雫 API 壁纸")
+        image = self.page.locator('#banner-box > img[src^="/api/bg?"]')
+        expect(image).to_have_js_property("naturalWidth", 800)
+        button.click()
+        expect(image).to_have_js_property("naturalWidth", 850)
+        self.page.clock.fast_forward(61000)
+        expect(image).to_have_js_property("naturalWidth", 800)
+        self.assertEqual(len(requests), 3)
+        self.assertEqual(len(set(requests)), 3)
+
+    def test_mobile_wallpaper_fallback_and_reduced_motion(self):
+        self.page.set_viewport_size({"width": 375, "height": 810})
+        self.page.emulate_media(reduced_motion="reduce")
+        self.page.clock.install()
+        self.goto("en/")
+        button = self.page.get_by_role("button", name="Refresh Shizuku wallpaper")
+        expect(button).to_have_attribute("title", "Local wallpaper · Retry Shizuku API")
+        expect(self.page.locator("#banner-box picture img")).to_be_visible()
+        button.click()
+        image = self.page.locator("#banner-box > img")
+        expect(image).to_have_attribute("src", "/images/covers/hello.webp")
+        self.context.route("**/api/bg?*", lambda route: route.fulfill(path=ROOT / "images/covers/desk.webp"))
+        self.page.clock.fast_forward(61000)
+        expect(image).to_have_attribute("src", "/images/covers/hello.webp")
+        button.click()
+        expect(image).to_have_js_property("naturalWidth", 850)
+
+
+class FrontendTests(BrowserTests):
     def theme(self, page, mode):
         expect(page.locator("html")).to_have_attribute("data-theme", mode)
         expect(page.locator('[data-theme-value="' + mode + '"]')).to_have_attribute("aria-pressed", "true")

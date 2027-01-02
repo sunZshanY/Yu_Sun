@@ -133,6 +133,12 @@ patch('public/js/i18n.js','current = readLanguage();',`current = location.pathna
     });`);
 
 const cover = 'src/components/ui/cover/Cover.astro';
+// The home page and its pagination share the untitled cover in both locales.
+write('src/components/ui/cover/ShizukuWallpaper.astro', fromSite('koharu/ShizukuWallpaper.astro'));
+patch(cover, "import WaveSvg from './wave';", `import WaveSvg from './wave';
+import ShizukuWallpaper from './ShizukuWallpaper.astro';`);
+patch(cover, '<WaveSvg />', `<WaveSvg />
+  {!title && !data && <ShizukuWallpaper locale={locale} />}`);
 patch(cover,'text-5xl/[1.2]">{siteConfig?.alternate}', 'text-lg tracking-widest">{locale === "en" ? "Welcome to my website" : "欢迎来到我的网页"}');
 patch(cover,'{siteConfig?.title}', '{locale === "en" ? "Hi, I’m Yu Sun" : "Hi, 我是 Yu Sun"}');
 patch(cover,'{siteConfig?.subtitle}', '{locale === "en" ? "Code, maimai, and everyday life." : siteConfig?.subtitle}');

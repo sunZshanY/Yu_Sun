@@ -985,3 +985,4 @@ a.intro-contact-item:hover { border-color: var(--rinui-accent-line); background:
 @media (prefers-reduced-motion: no-preference) {
     #nextArt[aria-busy] svg { animation: musicSpin 1s linear infinite; }
 }
+

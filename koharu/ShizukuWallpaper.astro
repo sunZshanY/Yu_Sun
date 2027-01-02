@@ -1,0 +1,107 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const en = Astro.props.locale === 'en';
+const label = en ? 'Refresh Shizuku wallpaper' : '刷新雫 API 壁纸';
+---
+
+<button
+  type="button"
+  id="refresh-wallpaper"
+  hidden
+  class="absolute right-5 z-10 grid size-10 cursor-pointer place-items-center rounded-full border border-white/35 bg-black/30 text-white shadow-sm backdrop-blur-sm hover:bg-black/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-progress"
+  aria-label={label}
+  title={label}
+  data-local-label={en ? 'Local wallpaper · Retry Shizuku API' : '本地壁纸 · 点击重试雫 API'}
+>
+  <Icon name="ri:refresh-line" class="size-5" aria-hidden="true" />
+</button>
+
+<script>
+  import { readMotionLevel } from '@lib/motion-level';
+
+  const localArt = [
+    '/images/covers/hello.webp', '/images/哥伦比亚.jpg', '/images/我推的孩子.jpg',
+    '/images/火花.jpg', '/images/庄方宜.jpg', '/images/covers/summer.webp',
+  ];
+
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('#refresh-wallpaper');
+    const banner = document.getElementById('banner-box');
+    if (!button || !banner) return;
+
+    const label = button.title;
+    let current: HTMLImageElement | undefined;
+    let pending: HTMLImageElement | undefined;
+    let interval = 0;
+    let localIndex = 0;
+    let disposed = false;
+
+    async function load(src: string) {
+      const image = new Image();
+      pending = image;
+      image.alt = '';
+      image.className = 'absolute inset-0 h-full w-full object-cover';
+      image.src = src;
+      const timeout = window.setTimeout(() => image.removeAttribute('src'), 8000);
+      try {
+        await image.decode();
+        return image;
+      } catch {
+        return undefined;
+      } finally {
+        window.clearTimeout(timeout);
+        pending = undefined;
+      }
+    }
+
+    const refresh = async (initial = false) => {
+      if (button.disabled || disposed) return;
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      window.clearInterval(interval);
+      interval = window.setInterval(() => {
+        if (!document.hidden && readMotionLevel() !== 'reduced') refresh();
+      }, 60_000);
+
+      let image = await load('/api/bg?_t=' + Date.now());
+      if (disposed) return;
+      button.title = image ? label : button.dataset.localLabel ?? label;
+      if (!image && !initial) image = await load(localArt[localIndex++ % localArt.length]);
+      if (image && !disposed) {
+        // Leave the responsive picture underneath so loading never blanks the cover.
+        banner.append(image);
+        current?.remove();
+        current = image;
+      }
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    };
+
+    button.hidden = false;
+    button.onclick = () => refresh();
+    refresh(true);
+
+    // Koharu persists #banner-box across routes. Restore the original cover on exit.
+    document.addEventListener('astro:before-swap', () => {
+      disposed = true;
+      window.clearInterval(interval);
+      pending?.removeAttribute('src');
+      current?.remove();
+    }, { once: true });
+  });
+</script>
+
+<style>
+  #refresh-wallpaper {
+    bottom: clamp(3.125rem, 15svh, 9.375rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion="reduced"])) #refresh-wallpaper[aria-busy] :global(svg) {
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
