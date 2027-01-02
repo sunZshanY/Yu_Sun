@@ -80,7 +80,7 @@ export async function onRequestPost(context) {
   const dataJson = {
     version: '5.1',
     updatedAt,
-    logo: current.logo || 'images/misaka.jpg',
+    logo: current.logo || 'images/maomao.jpg',
     posts
   };
   const mainJson = { version: '5.1', updatedAt, posts: posts.map(summarize) };
@@ -247,7 +247,7 @@ async function loadCurrentPosts(env, request) {
     }
   } catch (e) {}
 
-  return { version: '5.1', logo: 'images/misaka.jpg', posts: [] };
+  return { version: '5.1', logo: 'images/maomao.jpg', posts: [] };
 }
 
 function b64encode(str) {

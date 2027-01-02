@@ -12,7 +12,7 @@ body {
 }
 body .lang-switch-floating { background: #fff; color: #12223b; }
 .stage { align-self: center; padding: 8vh 8vw 0; }
-.center img { border-radius: 50%; border: 3px solid white; }
+.center img { object-fit: cover; border-radius: 50%; border: 3px solid white; }
 .title { font-size: clamp(55px, 7vw, 94px); letter-spacing: -.055em; line-height: 1.15; margin: 18px 0 32px; }
 .title > b { font-weight: inherit; }
 .title > span { display: block; font-size: .48em; font-weight: 500; letter-spacing: -.045em; }
