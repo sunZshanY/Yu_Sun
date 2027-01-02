@@ -5,6 +5,7 @@
 [hidden] { display: none !important; }
 
 .read-comments {
+    scroll-margin-top: 80px;
     max-width: 880px;
     margin: 16px auto 0;
     padding: 30px 38px 34px;
@@ -82,14 +83,8 @@
     border: 1px dashed var(--rinui-accent-line);
     text-align: center;
 }
-.comments-auth-title {
-    margin: 0 0 10px;
-    font-size: 15.5px;
-    font-weight: 750;
-    color: var(--rinui-text);
-}
 .comments-auth-note {
-    margin: 12px auto 0;
+    margin: 0 auto;
     max-width: 460px;
     font-size: 12.5px;
     line-height: 1.7;

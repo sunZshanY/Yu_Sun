@@ -15,7 +15,7 @@ MySQL 需要一台一直开机的机器（或者付费云数据库），还要�
 > **当前状态**：本仓库已经创建了 D1 数据库 `omia-comments`
 > （ID `9322d96a-f82a-4da8-9dc0-6a698195da5a`），并已执行 `db/schema.d1.sql` 建表。
 > 如果你继续使用同一个 Cloudflare 账号，可以跳过第 1～3 步。
-> 用户名/密码注册登录已部署可用；GitHub 登录是可选项，配置后才会出现 GitHub 按钮。
+> 评论区只提供 GitHub 登录，浏览评论无需登录。
 >
 > 如果你换了账号、删了数据库，或者想在别的环境重建，再按下面步骤来。
 
@@ -56,19 +56,18 @@ npx wrangler d1 execute COMMENT_DB --remote --file=db/schema.d1.sql
 
 ### 4. 配置账号登录
 
-用户名/密码登录不需要额外账号，只要 D1 可用即可。建议在 Cloudflare Pages → Settings → Environment variables 设置：
+请在 Cloudflare Pages → Settings → Environment variables 设置：
 
 | 变量名 | 值 | 说明 |
 | --- | --- | --- |
-| `PASSWORD_PEPPER` | 随机长字符串 | 建议设置一次后不要再改；不设置会回退到 `ADMIN_AUTH_SECRET` |
 | `COMMENT_ADMIN_USER` | `sunZshanY` | 可选，逗号分隔的管理员用户名，可删除任意评论 |
-| `GITHUB_CLIENT_ID` | OAuth App 的 Client ID | 可选，启用 GitHub 登录时填写 |
-| `GITHUB_CLIENT_SECRET` | OAuth App 的 Client Secret | 可选，启用 GitHub 登录时填写，注意保密 |
+| `GITHUB_CLIENT_ID` | OAuth App 的 Client ID | 必填 |
+| `GITHUB_CLIENT_SECRET` | OAuth App 的 Client Secret | 必填，注意保密 |
 | `PUBLIC_ORIGIN` | `https://omiasun.pages.dev` | 可选，自定义域名时固定 OAuth 回调来源 |
 
 > 变量名不要带前导/尾随空格。线上曾出现 `" GITHUB_CLIENT_ID"`（前面多一个空格），后端已做兼容，但建议在控制台修正为 `GITHUB_CLIENT_ID`。
 
-如果要启用 GitHub 登录：
+配置 GitHub OAuth App 的步骤如下。
 
 1. 打开 <https://github.com/settings/developers> → **OAuth Apps** → **New OAuth App**
 2. 填写：
@@ -89,7 +88,7 @@ npx wrangler d1 execute COMMENT_DB --local --file=db/schema.d1.sql
 npx wrangler pages dev . --d1 COMMENT_DB
 ```
 
-打开 `http://127.0.0.1:8787`。本地的用户名/密码注册登录可以直接使用；没有配置 GitHub OAuth 时，登录弹窗只会显示账号密码表单，文章和评论读取不受影响。
+打开 `http://127.0.0.1:8787`。未配置 GitHub OAuth 时只能阅读文章和评论。
 
 ### 6. 常用维护 SQL
 
@@ -137,12 +136,9 @@ FLUSH PRIVILEGES;
 
 ## 安全设计
 
-- 支持 GitHub OAuth 与用户名/密码两种登录；两者共用同一套会话
-- 密码在浏览器端用 PBKDF2-SHA256（310000 次）派生，服务端只保存 `SHA-256(pepper + salt + verifier)`
-- `PASSWORD_PEPPER` 只放在服务端环境变量里，不写进数据库
+- 仅支持 GitHub OAuth，按 GitHub ID 识别账号。旧账号和历史评论保留。
 - 会话 Cookie：`HttpOnly` + `SameSite=Lax`（线上自动加 `Secure`）
 - 数据库只存会话 token 的 SHA-256 摘要，泄库也无法直接登录
-- 注册 5 次/小时/IP、登录 10 次/10 分钟/IP
 - 发表评论必须登录，同一用户 10 秒冷却、每天最多 50 条
 - 评论内容前端全部按纯文本渲染，避免 XSS
 - 作者可删除自己的评论，管理员可删除任意评论

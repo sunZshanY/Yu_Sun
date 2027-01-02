@@ -18,7 +18,7 @@ img { max-width: 100%; display: block; }
 a { color: var(--rinui-accent); text-decoration: none; }
 button { font-family: inherit; }
 ::selection { background: var(--rinui-accent-line); }
-.hidden { display: none !important; }
+.hidden, [hidden] { display: none !important; }
 
 /* 自定义滚动条 */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

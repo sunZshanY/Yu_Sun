@@ -116,7 +116,7 @@ export async function getSessionUser(context) {
   const row = await db.prepare(
     'SELECT u.id, u.username, u.display_name, u.avatar_url, u.role, s.expires_at ' +
     'FROM sessions s JOIN users u ON u.id = s.user_id ' +
-    'WHERE s.token_hash = ?'
+    'WHERE s.token_hash = ? AND u.github_id IS NOT NULL'
   ).bind(tokenHash).first();
 
   if (!row) return null;
@@ -219,78 +219,6 @@ export function roleForUser(username, env) {
     .map(function (value) { return value.trim().toLowerCase(); })
     .filter(Boolean);
   return admins.indexOf(String(username || '').toLowerCase()) !== -1 ? 'admin' : 'user';
-}
-
-/* ==========================================================================
-   账号密码登录（浏览器端 PBKDF2 + 服务端加盐 SHA-256）
-   --------------------------------------------------------------------------
-   免费版 Workers 只有 10ms CPU，服务端跑 PBKDF2/bcrypt 很容易超时。
-   因此密码在浏览器里用 PBKDF2-SHA256（310000 次）派生出一个 verifier，
-   服务端只保存 SHA-256(pepper + salt + verifier)。浏览器端慢一点没关系，
-   服务端只做一次快速哈希。
-   ========================================================================== */
-
-export function passwordPepper(env) {
-  return (env && env.PASSWORD_PEPPER) ||
-    (env && env.ADMIN_AUTH_SECRET) ||
-    'omia-blog-password-pepper-v1';
-}
-
-export async function hashPasswordVerifier(verifier, salt, env) {
-  return sha256Hex(passwordPepper(env) + ':' + String(salt) + ':' + String(verifier));
-}
-
-/** 防止通过响应时间猜密码哈希。 */
-export function constantTimeEqual(left, right) {
-  const a = String(left || '');
-  const b = String(right || '');
-  let diff = a.length ^ b.length;
-  const length = Math.max(a.length, b.length);
-  for (let i = 0; i < length; i++) {
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  }
-  return diff === 0;
-}
-
-export function normalizeUsername(value) {
-  return String(value || '').trim();
-}
-
-export function isValidUsername(username) {
-  return /^[A-Za-z0-9_\-\u4e00-\u9fa5]{3,20}$/.test(username);
-}
-
-export function isValidSalt(salt) {
-  return /^[A-Za-z0-9_-]{20,64}$/.test(String(salt || ''));
-}
-
-export function isValidVerifier(verifier) {
-  return /^[A-Za-z0-9_-]{43}$/.test(String(verifier || ''));
-}
-
-export function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || ''));
-}
-
-/**
- * 基于 KV 的简易限流（KV 未绑定时放行，不影响主流程）。
- * 返回 true 表示允许本次请求。
- */
-export async function rateLimit(context, key, limit, windowSeconds) {
-  const store = context.env && context.env.VISITOR_STORE;
-  if (!store) return true;
-  const bucket = Math.floor(Date.now() / (windowSeconds * 1000));
-  const kvKey = 'rate:' + key + ':' + bucket;
-  try {
-    const count = parseInt(await store.get(kvKey), 10) || 0;
-    if (count >= limit) return false;
-    await store.put(kvKey, String(count + 1), {
-      expirationTtl: windowSeconds + 60
-    });
-  } catch (error) {
-    return true;
-  }
-  return true;
 }
 
 /** 只接受站内相对路径，防止 OAuth 回跳被用于开放重定向。 */

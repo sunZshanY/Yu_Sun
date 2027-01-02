@@ -26,10 +26,6 @@ GITHUB_CLIENT_SECRET=
 # 管理员 GitHub 用户名（可选，逗号分隔；可删除任意评论）
 COMMENT_ADMIN_USER=sunZshanY
 
-# 原生账号密码的 pepper（建议设置一次后不要再改；改了旧密码会失效）
-# 不设置时会回退到 ADMIN_AUTH_SECRET 或内置默认值
-PASSWORD_PEPPER=
-
 # 自定义域名时固定 OAuth 回调来源（可选，例如 https://blog.example.com）
 PUBLIC_ORIGIN=
 

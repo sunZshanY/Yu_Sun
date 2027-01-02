@@ -24,7 +24,6 @@ function mountOmiComments() {
     var section = document.getElementById('comments');
     if (!section || section.dataset.mounted) return;
     section.dataset.mounted = 'true';
-    var unsubscribe;
 
     var countEl = document.getElementById('commentsCount');
     var accountEl = document.getElementById('commentsAccount');
@@ -173,6 +172,19 @@ function mountOmiComments() {
         if (state.user) composeAvatar.appendChild(makeAvatar(state.user, 34));
     }
 
+    function githubIcon(size) {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', size || 18);
+        svg.setAttribute('height', size || 18);
+        svg.setAttribute('aria-hidden', 'true');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('d', 'M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z');
+        svg.appendChild(path);
+        return svg;
+    }
+
     function renderAuth() {
         accountEl.textContent = '';
         authEl.textContent = '';
@@ -211,14 +223,14 @@ function mountOmiComments() {
             authEl.appendChild(el('p', 'comments-auth-error', state.authNotice));
         }
 
-        authEl.appendChild(el('p', 'comments-auth-title', T('comments.loginTitle', '登录后参与评论')));
-
-        var login = el('button', 'comment-login-btn', T('comments.loginButton', '登录 / 注册'));
+        var login = el('button', 'comment-login-btn', T('comments.loginButton', '使用 GitHub 登录'));
         login.type = 'button';
-        login.addEventListener('click', function () { openAuth('login'); });
+        login.prepend(githubIcon(18));
+        login.addEventListener('click', function () {
+            var returnTo = location.pathname + location.search + '#comments';
+            location.assign('/api/auth/github/start?return=' + encodeURIComponent(returnTo));
+        });
         authEl.appendChild(login);
-        authEl.appendChild(el('p', 'comments-auth-note',
-            T('comments.loginNote', '支持 GitHub 或用户名密码登录，首次登录自动创建账号。')));
     }
 
     function findComment(list, id) {
@@ -410,12 +422,7 @@ function mountOmiComments() {
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }).catch(function (failure) {
             if (failure.status === 401) {
-                if (window.OmiAuth) window.OmiAuth.refresh();
-                else {
-                    state.user = null;
-                    renderAuth();
-                }
-                showError(T('comments.loginExpired', '登录已过期，请重新登录'));
+                setUser(null, T('comments.loginExpired', '登录已过期，请重新登录'));
             } else {
                 showError((failure.data && failure.data.message) || T('comments.postFailed', '发表失败，请稍后再试'));
             }
@@ -425,41 +432,35 @@ function mountOmiComments() {
         });
     }
 
-    function logout() {
-        state.replyTo = null;
-        cancelReply();
-        if (window.OmiAuth) {
-            window.OmiAuth.logout();
-        } else {
-            state.user = null;
-            renderAuth();
-        }
+    function setUser(user, notice) {
+        state.authLoading = false;
+        state.user = user;
+        state.authNotice = notice || '';
+        if (!user) cancelReply();
+        renderAuth();
+        renderComments();
     }
 
-    function openAuth(tab) {
-        if (window.OmiAuth) {
-            window.OmiAuth.open(tab || 'login');
-        } else {
-            window.alert(T('comments.loginComponentFailed', '登录组件加载失败，请刷新页面'));
-        }
+    function logout(event) {
+        var button = event.currentTarget;
+        button.disabled = true;
+        api('/api/auth/logout', { method: 'POST' }).then(function () {
+            inputEl.value = '';
+            updateCharCount();
+            clearError();
+            setUser(null);
+        }).catch(function () {
+            button.disabled = false;
+            showError(T('comments.logoutFailed', '退出失败，请稍后再试。'));
+        });
     }
 
     function connectAuth() {
-        if (!window.OmiAuth) {
-            state.authLoading = false;
-            state.user = null;
-            renderAuth();
-            return;
-        }
-        var snapshot = window.OmiAuth.getState();
-        state.user = snapshot.user;
-        state.authLoading = snapshot.loading;
         renderAuth();
-        unsubscribe = window.OmiAuth.onChange(function (next) {
-            state.user = next.user;
-            state.authLoading = next.loading;
-            if (next.user) state.authNotice = '';
-            renderAuth();
+        api('/api/auth/me').then(function (data) {
+            setUser(data.user || null, state.authNotice);
+        }).catch(function () {
+            setUser(null, state.authNotice || T('comments.checkFailed', '无法检查登录状态，请稍后重试。'));
         });
     }
 
@@ -476,12 +477,12 @@ function mountOmiComments() {
         var code = params.get('comment_auth');
         if (!code) return '';
         var messages = {
-            unconfigured: T('comments.oauth.unconfigured', 'GitHub 登录尚未配置，请先在 Cloudflare 设置 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET。'),
+            unconfigured: T('comments.oauth.unconfigured', 'GitHub 登录暂不可用，请稍后再试。'),
             state_mismatch: T('comments.oauth.state_mismatch', '登录状态已过期，请重新点击登录。'),
             access_denied: T('comments.oauth.access_denied', '你取消了 GitHub 授权。'),
             token_exchange_failed: T('comments.oauth.token_exchange_failed', 'GitHub 登录失败，请稍后再试。'),
             profile_failed: T('comments.oauth.profile_failed', '读取 GitHub 资料失败，请稍后再试。'),
-            username_conflict: T('comments.oauth.username_conflict', '这个用户名已经关联了另一个 GitHub 账号，请换一个用户名或联系站长。'),
+            username_conflict: T('comments.oauth.username_conflict', '该用户名已被占用，请联系站长。'),
             oauth_failed: T('comments.oauth.oauth_failed', '登录未完成，请稍后再试。')
         };
         var clean = new URL(location.href);
@@ -503,9 +504,6 @@ function mountOmiComments() {
 
     if (section.dataset.postId) {
         init({ id: Number(section.dataset.postId) });
-        document.addEventListener('astro:before-swap', function () {
-            if (unsubscribe) unsubscribe();
-        }, { once: true });
         return;
     }
 

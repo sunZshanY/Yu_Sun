@@ -99,21 +99,19 @@ page('projects','项目',projects.map(([name,desc])=>'## ['+name+']('+github+'/'
 write('src/pages/[lang]/projects.astro',read('src/pages/[lang]/about.astro').replace('about.md','projects.md'));
 page('music','歌单',siteData('music').playlist.map(t=>'## '+t.title+'\n\n'+t.artist+'\n\n<audio controls preload="none" src="/'+encodeURI(t.url)+'"></audio>').join('\n\n'));
 
-// Reuse the site's account and comment components under the Astro router.
+// Reuse the site's GitHub comment component under the Astro router.
 const discussion = fromSite('read.html').match(/<section class="read-comments"[\s\S]*?<\/section>/)[0];
 patch('src/pages/post/[...slug].astro','<Comment />',
   discussion.replace('<section ', '<section data-post-id={postSlug} '));
-patch('src/components/layout/Navigator.tsx','<SearchTrigger />','<div className="auth-slot" ref={node => { if (node) { node.setAttribute("data-auth-slot", ""); document.dispatchEvent(new Event("omi:auth-slot")); } }} /><SearchTrigger />');
 const tokens = fromSite('css/theme.css').split('.theme-switch {')[0].replaceAll('[data-theme="dark"]','.dark');
-write('public/css/account.css',tokens+'\n'+fromSite('css/auth.css')+'\n'+fromSite('css/comments.css')+
-  '\n.read-comments {width:100%} .auth-pill {cursor:pointer} .auth-modal[hidden]{display:none}');
+write('public/css/account.css',tokens+'\n'+fromSite('css/comments.css')+
+  '\n.read-comments {width:100%}');
 patch('src/layouts/Layout.astro','<ClientRouter />',`<ClientRouter />
     <link rel="stylesheet" href="/css/account.css" />
     <script is:inline>
       if (new URLSearchParams(location.search).has('admin')) location.replace('/classic'+location.search);
     </script>
     <script is:inline defer src="/js/i18n.js"></script>
-    <script is:inline defer src="/js/auth.js"></script>
     <script is:inline defer src="/js/comments.js"></script>`);
 patch('public/js/i18n.js','current = readLanguage();',`current = location.pathname.startsWith('/en/') ? 'en' : 'zh';
     document.addEventListener('astro:page-load', function () {

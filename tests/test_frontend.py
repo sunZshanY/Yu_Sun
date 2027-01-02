@@ -5,6 +5,7 @@ from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -79,7 +80,6 @@ class FrontendTests(unittest.TestCase):
             status=status, content_type="application/json", body=json.dumps(payload)))
 
     def test_comments_live_under_article_and_require_login(self):
-        self.mock_api("**/api/auth/config", {"github": True, "password": True})
         self.mock_api("**/api/auth/me", {"user": None})
         self.mock_api("**/api/comments**", {"comments": [COMMENT], "total": 1})
 
@@ -93,11 +93,12 @@ class FrontendTests(unittest.TestCase):
 
         login = self.page.locator(".comment-login-btn")
         expect(login).to_be_visible()
-        expect(login).to_contain_text("登录")
-        login.click()
-        expect(self.page.locator("#authModal")).to_be_visible()
-        expect(self.page.get_by_role("button", name="使用 GitHub 登录")).to_be_visible()
-        expect(self.page.locator("#authLoginForm")).to_be_visible()
+        expect(login).to_have_text("使用 GitHub 登录")
+        self.context.route("**/api/auth/github/start?*", lambda route: route.fulfill(status=204))
+        with self.page.expect_request("**/api/auth/github/start?*") as start:
+            login.click()
+        self.assertEqual(parse_qs(urlsplit(start.value.url).query)["return"],
+                         ["/read.html?post=1#comments"])
 
     def test_home_has_no_discussion_panel(self):
         self.goto("home.html")
@@ -105,54 +106,23 @@ class FrontendTests(unittest.TestCase):
         expect(self.page.locator("#discussion")).to_have_count(0)
         expect(self.page.locator('script[src*="giscus"]')).to_have_count(0)
 
-    def test_auth_pill_opens_login_and_register_modal(self):
-        self.mock_api("**/api/auth/config", {"github": True, "password": True})
+    def test_no_header_login_or_password_modal(self):
         self.mock_api("**/api/auth/me", {"user": None})
+        self.mock_api("**/api/comments**", {"comments": [], "total": 0})
         for path in ["home.html", "read.html?post=1"]:
             with self.subTest(path=path):
                 self.goto(path)
-                pill = self.page.locator("[data-auth-slot] .auth-pill").first
-                expect(pill).to_be_visible()
-                radius = pill.evaluate("el => parseFloat(getComputedStyle(el).borderRadius)")
-                self.assertGreaterEqual(radius, 16)
+                expect(self.page.locator("[data-auth-slot], .auth-pill, #authModal, #authLoginForm, #authRegisterForm")).to_have_count(0)
+                if path == "home.html":
+                    expect(self.page.locator(".comment-login-btn")).to_have_count(0)
 
-                pill.click()
-                expect(self.page.locator("#authModal")).to_be_visible()
-                expect(self.page.get_by_role("button", name="使用 GitHub 登录")).to_be_visible()
-                expect(self.page.locator("#authLoginForm")).to_be_visible()
-
-                self.page.locator('[data-auth-tab="register"]').click()
-                expect(self.page.locator("#authRegisterForm")).to_be_visible()
-                expect(self.page.locator("#authLoginForm")).to_be_hidden()
-
-                self.page.keyboard.press("Escape")
-                expect(self.page.locator("#authModal")).to_be_hidden()
-
-    def test_password_login_updates_topbar(self):
-        self.mock_api("**/api/auth/config", {"github": False, "password": True})
+    def test_cancelled_github_login_can_retry(self):
         self.mock_api("**/api/auth/me", {"user": None})
-        self.mock_api("**/api/auth/salt**", {"salt": "AAAAAAAAAAAAAAAAAAAAAA"})
-        posted = []
-
-        def login_handler(route):
-            posted.append(json.loads(route.request.post_data))
-            route.fulfill(json={"ok": True, "user": USER})
-
-        self.context.unroute("**/api/auth/login")
-        self.context.route("**/api/auth/login", login_handler)
-
-        self.goto("home.html")
-        self.page.locator("[data-auth-slot] .auth-pill").first.click()
-        expect(self.page.locator("#authLoginForm")).to_be_visible()
-        self.page.locator("#authLoginForm input[name=username]").fill("alice")
-        self.page.locator("#authLoginForm input[name=password]").fill("password123")
-        self.page.locator("#authLoginSubmit").click()
-
-        expect(self.page.locator("#authModal")).to_be_hidden(timeout=15000)
-        expect(self.page.locator("[data-auth-slot] .auth-pill").first).to_contain_text("Alice")
-        self.assertEqual(len(posted), 1)
-        self.assertEqual(posted[0]["username"], "alice")
-        self.assertRegex(posted[0]["verifier"], r"^[A-Za-z0-9_-]{43}$")
+        self.mock_api("**/api/comments**", {"comments": [], "total": 0})
+        self.goto("read.html?post=1&comment_auth=access_denied#comments")
+        expect(self.page.locator(".comments-auth-error")).to_contain_text("取消")
+        expect(self.page.locator(".comment-login-btn")).to_be_visible()
+        expect(self.page).to_have_url(self.origin + "/read.html?post=1#comments")
 
     def test_logged_in_user_can_post_comment(self):
         created = dict(COMMENT, id=102, content="Hello from the test")
@@ -165,7 +135,6 @@ class FrontendTests(unittest.TestCase):
             else:
                 route.fulfill(json={"comments": [], "total": 0})
 
-        self.mock_api("**/api/auth/config", {"github": True, "password": False})
         self.mock_api("**/api/auth/me", {"user": USER})
         self.context.unroute("**/api/comments**")
         self.context.route("**/api/comments**", comments_handler)
@@ -184,6 +153,13 @@ class FrontendTests(unittest.TestCase):
             "content": "Hello from the test",
             "parentId": None
         }])
+
+        self.mock_api("**/api/auth/logout", {"ok": True})
+        self.page.locator("#commentsAccount button").click()
+        expect(self.page.locator("#commentCompose")).to_be_hidden()
+        expect(self.page.locator(".comment-login-btn")).to_be_visible()
+        expect(self.page.locator(".comment-actions button")).to_have_count(0)
+        expect(self.page.locator(".comment-content").first).to_have_text("Hello from the test")
 
     def test_comments_offline_shows_status(self):
         self.goto("read.html?post=1")

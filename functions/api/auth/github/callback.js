@@ -85,9 +85,7 @@ export async function onRequestGet(context) {
       return authErrorRedirect(returnTo, 'profile_invalid');
     }
 
-    // 3) 找到/创建用户。
-    //    如果浏览器里已经用同一个用户名注册过原生账号（github_id 为空），
-    //    这里直接把 GitHub 账号绑定到那个账号，避免用户名唯一约束冲突。
+    // 3) 只按 GitHub ID 识别用户，保留同名旧账号及其评论的归属。
     const db = requireDb(env);
     const now = nowIso();
     const username = String(profile.login).slice(0, 39);
@@ -96,21 +94,14 @@ export async function onRequestGet(context) {
     const avatarUrl = profile.avatar_url ? String(profile.avatar_url).slice(0, 500) : '';
     const requestedRole = roleForUser(username, env);
 
-    let existing = await db.prepare(
+    const existing = await db.prepare(
       'SELECT id, username, display_name, avatar_url, email, github_id, role ' +
       'FROM users WHERE github_id = ?'
     ).bind(profile.id).first();
 
-    if (!existing) {
-      existing = await db.prepare(
-        'SELECT id, username, display_name, avatar_url, email, github_id, role ' +
-        'FROM users WHERE username = ?'
-      ).bind(username).first();
-      if (existing && existing.github_id !== null &&
-          Number(existing.github_id) !== Number(profile.id)) {
-        return authErrorRedirect(returnTo, 'username_conflict');
-      }
-    }
+    const nameOwner = await db.prepare('SELECT id FROM users WHERE username = ?')
+      .bind(username).first();
+    const handle = nameOwner && nameOwner.id !== existing?.id ? 'github:' + profile.id : username;
 
     let userId;
     if (existing) {
@@ -122,7 +113,7 @@ export async function onRequestGet(context) {
         'email = COALESCE(?, email), avatar_url = ?, role = ?, last_login_at = ? ' +
         'WHERE id = ?'
       ).bind(
-        profile.id, username, displayName, email, avatarUrl, role, now, existing.id
+        profile.id, handle, displayName, email, avatarUrl, role, now, existing.id
       ).run();
       userId = existing.id;
     } else {
@@ -130,7 +121,7 @@ export async function onRequestGet(context) {
         'INSERT INTO users (github_id, username, display_name, email, avatar_url, role, created_at, last_login_at) ' +
         'VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
       ).bind(
-        profile.id, username, githubDisplayName, email, avatarUrl, requestedRole, now, now
+        profile.id, handle, githubDisplayName, email, avatarUrl, requestedRole, now, now
       ).run();
       userId = result && result.meta && result.meta.last_row_id;
     }
